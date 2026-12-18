@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Betriebskalender</title>
+<meta name="claude:search" content="Ein Betriebskalender für die Landwirtschaft am Handy. Man spricht oder tippt einen Satz, die App erkennt Datum, Schnitt, Silo und Feldstück und speichert den Eintrag. Dazu gibt es eine Jahresübersicht wie beim Wandkalender, eine Suche über alle Jahre und eine Sicherung. Auch: Feldtagebuch, Schlagkartei, Farm-Logbuch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#34454f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14191c);--soft:light-dark(#eef1ee,#20282c);--ink:light-dark(#1b2226,#eef1ee);--dim:light-dark(#56636a,#a5b1b6);--line:light-dark(#cfd6d4,#3a464c);--bar:#34454f;--red:light-dark(#b0123a,#ff7d96);--btn:#b0123a;
+--ernte:#3f8f3a;--anbau:#d19a00;--duengung:#8a5a2b;--boden:#c4552d;--pflege:#12908a;--silieren:#e07b1a;--futter:#8d4fb0;--milch:#2f78c4;--sonst:#77848a;--unters:#b5487a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,Roboto,sans-serif;display:flex;flex-direction:column}
+header{background:var(--bar);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:8px;height:60px;flex:none}
+h1{font-size:21px;margin:0;flex:1;font-weight:650}h2{font-size:18px;margin:26px 0 8px}h2:first-child{margin-top:4px}
+main{flex:1;overflow-y:auto;padding:16px 16px 28px}main>*{max-width:680px;margin-left:auto;margin-right:auto}
+nav{display:flex;background:var(--bar);padding-bottom:env(safe-area-inset-bottom,0)}
+nav a{flex:1 1 0;color:#cfd9de;text-decoration:none;text-align:center;padding:8px 2px 9px;font-size:14px;border-top:4px solid transparent}
+nav a svg{display:block;margin:0 auto 2px}nav a[aria-current]{color:#fff;border-color:#ff7d96;font-weight:650}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;cursor:pointer}
+button.haupt{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:650;font-size:19px;min-height:56px;width:100%}
+button.an{background:var(--bar);border-color:var(--bar);color:#fff}header button{background:none;border:0;color:#fff;padding:8px}
+:focus-visible{outline:3px solid light-dark(#2f78c4,#8fc3ff);outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px}
+label{display:block;font-size:15px;color:var(--dim)}label>*{color:var(--ink);font-size:17px;margin-top:3px}
+textarea{resize:vertical;line-height:1.4}.diktat{font-size:21px;min-height:118px}
+.reihe{display:flex;gap:10px}.reihe>*{flex:1}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:8px 13px}
+.feldset{margin:0 0 18px}.feldset>b{display:block;font-size:15px;font-weight:400;color:var(--dim);margin-bottom:5px}
+.mik{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;font-size:20px;font-weight:650;background:var(--bar);border-color:var(--bar);color:#fff;margin:10px 0}
+.mik.hoert{background:var(--btn);border-color:var(--btn)}
+.dim{color:var(--dim);font-size:15px}.seit{display:flex;gap:10px;margin-bottom:14px}.seit button{flex:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;background:var(--soft);border:0;border-radius:14px;padding:10px 12px;text-align:left;line-height:1.3}.seit b{display:block;font-size:16px}.wt{display:block}.seit strong{font-size:32px;line-height:1.1;font-weight:750;color:light-dark(#2a7427,#86d181);font-variant-numeric:tabular-nums}.seit div{font-size:15px}
+.wahl{display:flex;gap:8px;margin-bottom:14px}.wahl button{flex:1;padding:8px 4px}
+.silo{display:block;width:100%;text-align:left;background:var(--soft);border:0;border-radius:14px;padding:12px;margin-bottom:12px}.silo>b{font-size:19px}.stand{display:block;font-weight:650;margin:2px 0 0}
+.turm{margin-top:8px;border:3px solid var(--bar);border-top:0;border-radius:0 0 8px 8px;overflow:hidden}.turm div{padding:7px 10px;font-size:16px;border-top:2px solid var(--bar);color:#14191c;overflow-wrap:anywhere}.turm small{display:block;font-size:14px;color:#2b353a}
+.zeile{display:flex;align-items:center;border-top:1px solid var(--line);height:46px}.zeile>b{flex:0 0 46px;font-size:16px}.bahn{position:relative;flex:1;height:100%;background-size:calc(100%/7) 100%;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px)}
+.bahn button{position:absolute;top:8px;width:28px;height:30px;min-height:0;padding:0;margin-left:-4px;border-radius:8px;border:2px solid var(--bg);background:#2a7427;color:#fff;font-weight:700;font-size:16px;line-height:1}
+.mk{display:flex;margin-left:46px;font-size:14px;color:var(--dim)}.mk span{flex:1;padding-left:4px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;table-layout:fixed}th,td{padding:7px 2px;text-align:center;border-top:1px solid var(--line);line-height:1.25}thead th{border:0;font-size:14px;color:var(--dim);font-weight:400;vertical-align:bottom}tbody th{text-align:left}td small{display:block;font-size:13px;color:var(--dim)}
+.hin{background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px}.hin button{margin-top:8px}
+.vor{background:var(--soft);border-radius:14px;padding:14px;margin-top:6px}.vor .e{border:0;padding:0 0 10px;background:none}
+.frage{border-top:1px solid var(--line);padding:10px 0}.frage p{margin:0 0 8px;font-weight:650}
+.e{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 0;background:none;min-height:0}
+.e .d{flex:0 0 62px;text-align:center;line-height:1.15}.e .d b{display:block;font-size:27px;color:var(--ink);font-weight:750;letter-spacing:-.02em;white-space:nowrap}.e .d.zwei b{font-size:20px;line-height:1.35}.e .d span{font-size:14px;color:var(--dim)}
+.e .t{flex:1;overflow-wrap:anywhere}.e .t b{font-weight:650}.e .t div{font-size:16px}.pkt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+.jahr{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}.jahr b{font-size:34px;color:var(--red);line-height:1;font-variant-numeric:tabular-nums}.jahr button{width:56px;font-size:22px}
+.monate{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.m{padding:0;overflow:hidden;background:var(--soft);display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left}.m>b{display:block;background:var(--bar);color:#fff;padding:4px 10px;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:6px}.g i{font-style:normal;font-size:12px;line-height:20px;height:20px;text-align:center;border-radius:4px;color:var(--dim)}.g i.v{color:#fff;font-weight:700}
+.gross{gap:4px;padding:0 0 8px}.gross>*{text-align:center}.gross button{min-height:46px;padding:0;border-color:transparent;background:var(--soft)}.gross button.v{color:#fff;font-weight:700}.gross button.heute{outline:2px solid var(--red)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0 0;font-size:15px}
+.liste button.n{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 0}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;background:light-dark(#1b2226,#eef1ee);color:light-dark(#fff,#14191c);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;max-width:640px;margin:auto;min-height:56px}#toast span{flex:1}#toast button{background:none;border-color:currentColor}
+.weg{color:var(--red);width:100%;margin-top:12px}.knoepfe{display:grid;gap:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><button id="zurueck" aria-label="Zurück" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 4l-8 8 8 8"/></svg></button><h1 id="titel">Betriebskalender</h1></header>
+<main id="v"></main>
+<nav id="nav">
+<a href="#eintragen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Eintragen</a>
+<a href="#kalender"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Kalender</a>
+<a href="#silos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8c0-5 12-5 12 0v12H6zM6 12h12M6 16h12"/></svg>Übersicht</a>
+<a href="#suche"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Suche</a>
+<a href="#mehr"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</a></nav>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+/* ---------- Grundlagen ---------- */
+const ARBEITEN=['Ernte','Anbau','Düngung','Bodenbearbeitung','Pflege','Silieren','Fütterung','Milch/Tank','Untersuchung','Sonstiges'];
+const FARBE={Ernte:'ernte',Anbau:'anbau','Düngung':'duengung',Bodenbearbeitung:'boden',Pflege:'pflege',Silieren:'silieren','Fütterung':'futter','Milch/Tank':'milch',Untersuchung:'unters',Sonstiges:'sonst'};
+const MON=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const KEY='betriebskalender.v1',DKEY='betriebskalender.entwurf';
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),vonIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},heute=()=>iso(new Date());
+const plus=(s,n)=>{const d=vonIso(s);d.setDate(d.getDate()+n);return iso(d)};
+const dat=s=>{const d=vonIso(s);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};
+const zahl=n=>String(n).replace('.',',');
+const leer=()=>({format:'betriebskalender',version:1,namen:{orte:[],felder:[],silos:[],gruppen:[],mehrdeutig:[]},eintraege:[],geloescht:{},meta:{sicherung:0,offen:0}});
+let S=leer();
+function altDaten(){for(const e of S.eintraege)if(e.sm==null){e.sm=/milchsäurebakterien|siliermittel/i.test(e.notiz)&&!/(ohne|kein\p{L}*)\s+(siliermittel|milchsäure)/iu.test(e.notiz)&&(e.schnitt||['Ernte','Silieren'].includes(e.arbeit))?'mit':null}}
+function laden(){let r=null;try{r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S={...leer(),...o,namen:{...leer().namen,...o.namen},meta:{...leer().meta,...o.meta}}}}catch(e){try{if(r)localStorage.setItem(KEY+'.defekt',r)}catch(_){}}altDaten();WB=null}
+function bereinigen(){let n=0;for(const f of S.namen.mehrdeutig)if(f.art==='silo'){S.namen.silos=S.namen.silos.filter(x=>x.name!==f.name);for(const e of S.eintraege)if(e.silos.includes(f.name)){e.silos=e.silos.filter(x=>x!==f.name);if(!e.notiz.includes(f.name))e.notiz=[e.notiz,f.name+' ohne Nummer'].filter(Boolean).join(', ');n++}}
+ WB=null;const B=buch(),fest=new Set([...S.namen.felder,...S.namen.mehrdeutig].map(x=>x.name));for(const e of S.eintraege)e.felder=eins(e.felder.flatMap(x=>{if(fest.has(x))return x;const t=B.get(falte(x));if(t?.teil&&!e.notiz.includes(t.teil))e.notiz=[e.notiz,...teilText([t])].filter(Boolean).join('. ');return t&&t.art==='feld'&&!t.gruppe?(t.wahl?t.name:t.ziele):x}));return n}
+function sichern(){WB=null;if(!S.meta.offen)S.meta.seit=0;else S.meta.seit||=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Konnte nicht speichern. Bitte gleich unter „Mehr“ eine Sicherung machen.');return false}}
+
+/* ---------- Spracherkennung der Wörter (ohne KI, läuft am Handy) ---------- */
+const falte=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'').replace(/([a-z])\1+/g,'$1');
+let WB=null;
+function buch(){if(WB)return WB;const m=new Map(),N=S.namen,add=(art,o,x)=>[o.name,...(o.auch||[])].forEach(a=>{const k=falte(a);if(k&&!m.has(k))m.set(k,{art,name:o.name,...x})});
+ N.orte.forEach(o=>add('ort',o,{ziele:[o.name]}));N.felder.forEach(o=>add('feld',o,{ziele:[o.name]}));N.felder.forEach(o=>(o.teile||[]).forEach(t=>add('feld',{name:t},{ziele:[o.name],teil:t})));N.silos.forEach(o=>add('silo',o,{ziele:[o.name]}));
+ N.gruppen.forEach(o=>add(o.art,o,{ziele:o.glieder,gruppe:true}));N.mehrdeutig.forEach(o=>add(o.art,o,{ziele:[],wahl:o.wahl}));
+ return WB=m}
+function abstand(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+const ZW={ein:1,eins:1,eine:1,zwei:2,drei:3,vier:4,'fünf':5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,'zwölf':12},ZP=Object.keys(ZW).sort((a,b)=>b.length-a.length).join('|');
+const ORD={erst:1,zweit:2,dritt:3,viert:4,'fünft':5,sechst:6,siebt:7};
+const MP='jänner|januar|jän|jan|februar|feber|feb|märz|april|apr|mai|juni|juli|august|aug|september|sept|sep|oktober|okt|november|nov|dezember|dez';
+const mon=s=>({jä:1,ja:1,fe:2,'mä':3,ap:4,ma:5,au:8,se:9,ok:10,no:11,de:12})[s.slice(0,2)]||(s.startsWith('juni')?6:7);
+const L='(?<![\\p{L}\\d])',R='(?![\\p{L}\\d])',W=(s,f='u')=>new RegExp(L+'(?:'+s+')'+R,f);
+const KULT=[['silomais|mais','Silomais'],['grünschnittroggen|grün\\s?roggen|roggen','Grünroggen'],['grassamen','Grassamen'],['gras','Gras'],['heu','Heu'],['hafer','Hafer'],['klee\\s?gras','Kleegras'],['klee','Klee'],['gerste','Gerste'],['weizen','Weizen'],['triticale','Triticale'],['soja','Soja'],['luzerne','Luzerne'],['acker[-\\s]?div','Acker-Div'],['biodiversität(?:\\s+acker)?|biodiversitätsfläche','Biodiversität'],['grünbrache','Grünbrache'],['zwischenfrucht','Zwischenfrucht']];
+const ARB=[['Fütterung','anschnitt|futterwechsel'],['Untersuchung','futtermitteluntersuchung|futteruntersuchung|futtermittelanalyse|silageuntersuchung|untersuchung|analyse|probe\\s+gezogen'],['Anbau','anbau|angebaut|anbauen|gesät|säen|aussaat|ansaat|einsaat|nachsaat|maisanbau'],['Bodenbearbeitung','geackert|ackern|gepflügt|pflügen|gegrubbert|grubbern|geeggt|eggen|umbruch|gefräst|fräsen|gewalzt|bodenbearbeitung'],['Pflege','gemulcht|mulchen|gestriegelt|striegeln|gespritzt|spritzen|pflanzenschutz|pflege|abgeschleppt'],['Düngung','gülle|mist|jauche|\\p{L}*dünger|gedüngt|düngen|düngung|kalk|gekalkt|gülle\\s?fahren'],['Silieren','gekauft|zugekauft|zukauf'],['Ernte','ernte|geerntet|ernten|\\p{L}*ernte|gemäht|mähen|gehäckselt|häckseln|siliert|einsiliert|silieren'],['Fütterung','melasse\\p{L}*|\\p{L}*futter\\p{L}*|\\p{L}*fütter\\p{L}*|rezept|mineralstoff\\p{L}*'],['Milch/Tank','milch(?!säure)\\p{L}*|tank|tank(?:reinigung|stutzen|kontrolle)|melk\\p{L}*|vorkühler|probenahme']];
+const WEGW='ernte|geerntet|ernten|anbau|angebaut|anbauen|gemäht|siliert|einsiliert|düngung|bodenbearbeitung|pflege';
+const RAND=new Set('und in im ins am an der die das den dem auf vom zum wir ich haben habe hab ist sind wurde wurden war waren kommt kam nach bei ca circa ungefähr etwa rund so ja dann auch zu eingelagert seit ab silo mit'.split(' '));
+const NEG=new Set(['ohne','außer','ausser']);
+
+function daten(a,H){ // a={s,r}: Datum suchen und ausblanken
+ const jetzt=vonIso(H),J=jetzt.getFullYear(),ok=(t,m,j)=>{if(m<1||m>12||t<1||t>31)return null;let y=j?(j<100?2000+j:j):J;let d=new Date(y,m-1,t);if(d.getMonth()!==m-1)return null;if(!j&&(d-jetzt)/864e5>60)d=new Date(y-1,m-1,t);return iso(d)};
+ const MT='(?:\\.\\s?(\\d{1,2})(?:\\.|(?!\\d))|\\.?\\s*('+MP+')\\.?'+'(?!\\p{L}))',YR='(?:(\\d{2})(?![\\d\\p{L}.])|\\s*(20\\d\\d)(?!\\d))?';
+ let re=new RegExp('(?<![\\p{L}\\d,.])(?:(?:vom|von|am|seit|ab)\\s+)?(\\d{1,2})(?:'+MT+')?\\.?(?:\\s*(20\\d\\d))?\\s*(?:bis(?:\\s+zum)?|[-–+/]|und)\\s*(\\d{1,2})'+MT+YR,'u'),m=re.exec(a.s);
+ if(m){const m2=m[6]?+m[6]:mon(m[7]),b=ok(+m[5],m2,+(m[8]||m[9]||0)),by=b&&+b.slice(0,4);let m1=m[2]?+m[2]:m[3]?mon(m[3]):m2,v=null;if(b){v=ok(+m[1],m1,by);if(v&&v>b)v=(m[2]||m[3])?ok(+m[1],m1,by-1):ok(+m[1],m1===1?12:m1-1,m1===1?by-1:by)}
+  if(v&&b&&(vonIso(b)-vonIso(v))/864e5<60){weg(a,m);return{von:v,bis:b===v?null:b}}}
+ re=new RegExp('(?<![\\p{L}\\d,.])(?:(?:vom|am|seit|ab)\\s+)?(?:(?:'+'montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag'+'),?\\s+(?:den\\s+)?)?(\\d{1,2})'+MT+YR,'gu');
+ while(m=re.exec(a.s)){const v=ok(+m[1],m[2]?+m[2]:mon(m[3]),+(m[4]||m[5]||0));if(v){weg(a,m);return{von:v,bis:null}}}
+ m=W('(vorgestern|gestern)\\s+(?:und|bis)\\s+(gestern|heute)').exec(a.s);if(m){weg(a,m);return{von:plus(H,m[1]==='gestern'?-1:-2),bis:plus(H,m[2]==='gestern'?-1:0)}}
+ m=W('(heute|gestern|vorgestern)(?:\\s+(?:morgen|früh|abend|vormittag|nachmittag|mittag))?').exec(a.s);if(m){weg(a,m);return{von:plus(H,{heute:0,gestern:-1,vorgestern:-2}[m[1]]),bis:null}}
+ m=W('(?:(?:am|letzten|vorigen)\\s+)?(sonntag|montag|dienstag|mittwoch|donnerstag|freitag|samstag)').exec(a.s);if(m){weg(a,m);const z=['sonntag','montag','dienstag','mittwoch','donnerstag','freitag','samstag'].indexOf(m[1]);return{von:plus(H,-((jetzt.getDay()-z+7)%7)),bis:null}}
+ return null}
+function weg(a,m){const n=m[0].length,f='\u0001'.repeat(n);a.s=a.s.slice(0,m.index)+f+a.s.slice(m.index+n);a.r=a.r.slice(0,m.index)+f+a.r.slice(m.index+n)}
+function siloListe(a,out){const bas={};S.namen.silos.forEach(s=>{const m=/^(.+?) (\d+)$/.exec(s.name);if(m)(bas[m[1].toLowerCase()]??={})[m[2]]=s.name});
+ for(const b in bas){const z='(?:[1-9]{1,4}|'+ZP+')',re=new RegExp(L+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'s?\\s+(?:nr\\.?\\s*|nummer\\s+)?('+z+'\\.?(?:\\s*(?:,|und|\\+|&|/)?\\s*(?:'+b+'\\s+)?'+z+')*)'+R,'u');let m;
+  while(m=re.exec(a.s)){const l=[];for(const t of m[1].match(new RegExp('\\d|'+ZP,'g')))l.push(bas[b][ZW[t]||t]);if(l.some(x=>!x))break;l.forEach(x=>out.push(x));weg(a,m)}}}
+function namenSuchen(a,fuzzy=true){ // findet Orte, Felder, Silos – auch zerlegt diktiert
+ const B=buch(),tk=[...a.s.matchAll(/[\p{L}\d]+(?:-(?=\p{L}))?/gu)].map(m=>({i:m.index,e:m.index+m[0].length,f:falte(m[0]),w:m[0]})),tr=[];
+ const frei=(i,n)=>{for(let k=i;k<i+n;k++)if(!tk[k]||tk[k].x||(k>i&&a.s.slice(tk[k-1].e,tk[k].i).includes('\u0001')))return false;return true};
+ const nimm=(i,n,o)=>{for(let k=i;k<i+n;k++)tk[k].x=1;tr.push({i,n,o})},join=(i,n)=>falte(tk.slice(i,i+n).map(t=>t.w).join(''));
+ for(let n=Math.min(5,tk.length);n;n--)for(let i=0;i+n<=tk.length;i++)if(frei(i,n)){const o=B.get(join(i,n));if(o)nimm(i,n,o)}
+ if(fuzzy){const K=[...B.keys()].filter(k=>k.length>=6);for(let n=Math.min(4,tk.length);n;n--)for(let i=0;i+n<=tk.length;i++)if(frei(i,n)&&!RAND.has(tk[i].w)&&!RAND.has(tk[i+n-1].w)&&!tk.slice(i,i+n).some(t=>/^(schlecht|gut|sehr|mies|mittel|nass|trocken|feucht|siliermittel|bakterien)/i.test(t.w))){const j=join(i,n);if(j.length<6||/^\d/.test(j))continue;const mx=j.length>=9?2:1;let best=null,bd=9;for(const k of K){const d=abstand(j,k,mx);if(d<bd){bd=d;best=k}}if(bd<=mx)nimm(i,n,B.get(best))}}
+ tr.sort((x,y)=>x.i-y.i);const gut=[];let vor=null;
+ for(const t of tr){let k=t.i-1;while(k>=0&&['der','die','das','den','dem'].includes(tk[k].w))k--;const kette=vor&&vor.neg&&vor.i+vor.n>=t.i-1&&(vor.i+vor.n===t.i||tk[t.i-1].w==='und');t.neg=t.o.art!=='silo'&&((k>=0&&NEG.has(tk[k].w)&&!tk[k].x)||kette);vor=t;if(!t.neg)gut.push(t)}
+ for(const t of gut)weg(a,{index:tk[t.i].i,0:a.s.slice(tk[t.i].i,tk[t.i+t.n-1].e)});
+ return gut.map(t=>t.o)}
+function rest(a){return a.r.split(/\u0001+/).map(t=>{let w=t.replace(/\s+/g,' ').replace(/^[\s,.;:+–-]+|[\s,;:+–-]+$/g,'').split(' ').filter(Boolean);const b=x=>x.toLowerCase().replace(/[.,;:]/g,'');while(w.length&&(RAND.has(b(w[0]))||!b(w[0])))w.shift();while(w.length&&(RAND.has(b(w.at(-1)))||['mit','von','für','bis'].includes(b(w.at(-1)))||!b(w.at(-1))))w.pop();return w.join(' ').replace(/^[,.;]+|[,;]+$/g,'').trim()}).filter(Boolean).join(', ')}
+const teilText=l=>{const g={};for(const t of l)(g[t.ziele[0]]??=new Set()).add(t.teil);return Object.entries(g).map(([f,x])=>f+': nur '+[...x].join(' und '))};
+const eins=(l)=>[...new Set(l)];
+function vorbereiten(t){const r=t.normalize('NFC').replace(/hoch[\s-]+silo/giu,'Hochsilo').replace(/(\d)\s?(ha|hektar|m³|m3|kubik)/giu,'$1 $2').replace(/m³/g,'m3').replace(/(silomais|mais|grünschnittroggen|grünroggen|roggen|hafer|gerste|weizen|gras|heu|klee|soja)-?(anbau|ernte)(?!\p{L})/giu,'$1 $2');return{s:r.toLowerCase(),r}}
+const ZN='(\\d+(?:[.,]\\d+)?|'+ZP+')',num=x=>ZW[x]||parseFloat(x.replace(',','.'));
+function schnittAus(a){let m=new RegExp('(?<![\\d\\p{L}])(?:([1-7])\\.?|(erst|zweit|dritt|viert|fünft|sechst|siebt)(?:e[rnsm]?)?)[\\s-]*schnitt(?:es|s)?'+R,'u').exec(a.s)||new RegExp(L+'schnitt\\s+(?:nr\\.?\\s*|nummer\\s+)?([1-7]|eins|zwei|drei|vier|fünf|sechs)(?![\\d.,]|\\p{L})','u').exec(a.s);if(!m)return null;return{m,n:ORD[m[2]]||ZW[m[1]]||+m[1]}}
+const LEER=W('leer|ausgeleert|aufgebraucht|leergefüttert|ausgefüttert|aufgefüttert|(?<!wird |werden )verfüttert|fertig(?!\\s*(?:befüllt|gefüllt|voll|siliert|zugedeckt))|zu ende','iu'),OFFEN=W('anschnitt|angeschnitten|aufgemacht|aufmachen|geöffnet|öffne|öffnen|eröffnet|offen|angefangen|angebrochen|wird verfüttert|werden verfüttert','iu');
+/* „Hochsilo 2 leer, Hochsilo 3 aufgemacht“: jedes Silo bekommt seinen eigenen Zustand */
+function siloTeile(text){const out=[];for(const t of text.split(/[,;.]\s|\s(?:und|dann|dafür)\s/iu)){const a=vorbereiten(t),l=[];siloListe(a,l);for(const x of namenSuchen(a))if(x.art==='silo'&&!x.wahl)l.push(...x.ziele);const le=LEER.test(t),of=OFFEN.test(t);if(l.length&&le!==of)l.forEach(x=>out.push(x+': '+(le?'fertig verfüttert':'geöffnet')))}return new Set(out.map(x=>x.split(': ')[1])).size===2?out.join(', '):null}
+function siloEreignis(e,n){if(e.schnitt||!e.silos.includes(n)||['Ernte','Silieren'].includes(e.arbeit))return null;const i=e.notiz.indexOf(n+': ');if(i>=0){const r=e.notiz.slice(i+n.length+2).split(',')[0];if(LEER.test(r))return'leer';if(OFFEN.test(r))return'offen'}return LEER.test(e.notiz)&&!OFFEN.test(e.notiz)?'leer':OFFEN.test(e.notiz)&&!LEER.test(e.notiz)||/futterwechsel/i.test(e.notiz)&&e.silos.length===1?'offen':null}
+/* Verhältnis Gras/Mais: Ergebnis = Prozent Mais */
+const sandwich=n=>{const x=S.namen.silos.find(s=>s.name===n);return x?.art?x.art==='sandwich':/traunstein|fahrsilo/i.test(n)};
+const vText=m=>'Gras '+(100-m)+' % · Mais '+m+' %';
+function verhaeltnis(a){const w={};let m,ok=false;const P=[new RegExp('(?<![\\d,.])(\\d{1,3})\\s*(?:%|prozent)\\s*(?:an\\s+|von\\s+)?(mais|gras)[\\p{L}-]*','gu'),new RegExp('(?<![\\p{L}])(mais|gras)[\\p{L}-]*\\s*(?:mit\\s+|anteil\\s+)?(\\d{1,3})\\s*(?:%|prozent)','gu')];
+ for(const[i,re]of P.entries())while(m=re.exec(a.s)){const z=+m[i?2:1],k=m[i?1:2];if(z<=100){w[k]=z;ok=true;weg(a,m)}}
+ if(!ok&&(m=W('halb[\\s-]*halb|halbe[\\s-]*halbe|fifty[\\s-]*fifty|je zur hälfte').exec(a.s))){w.mais=50;w.gras=50;ok=true;weg(a,m)}
+ if(!ok&&/mais|gras|verhältnis/.test(a.s)&&(m=/(?<![\d,.])(\d{1,3})\s*(?:zu|:)\s*(\d{1,3})(?![\d.])/.exec(a.s))){const x=+m[1],y=+m[2],mf=(a.s.match(/mais|gras/)||[''])[0]==='mais';if(x+y>0){w.mais=mf?x:y;w.gras=mf?y:x;ok=true;weg(a,m)}}
+ if(!ok)return null;let r=w.mais!=null&&w.gras!=null?(w.mais+w.gras?Math.round(w.mais/(w.mais+w.gras)*100):null):w.mais!=null?w.mais:100-w.gras;
+ if(r!=null){const re=W('(?:mais|gras)[\\p{L}-]*|sandwich\\p{L}*|verhältnis|silage','gu');let x;while(x=re.exec(a.s))weg(a,x)}return r}
+const ANA=[['tm','Trockenmasse','%','trockenmasse|tm'],['nel','Energie NEL','MJ/kg TM','nel|energie'],['xp','Rohprotein','g/kg TM','rohprotein|protein|xp'],['xf','Rohfaser','g/kg TM','rohfaser|faser|xf'],['xa','Rohasche','g/kg TM','rohasche|asche|xa'],['ph','pH-Wert','','ph[\\s-]*wert|ph']];
+const anaText=x=>ANA.filter(([k])=>x[k]!=null).map(([k,n,u])=>(k==='nel'?'NEL':k==='tm'?'TM':k==='ph'?'pH':n)+' '+zahl(x[k])+(u?' '+u.split('/')[0]:'')).join(' · ');
+const BEW=[['sehr gut','sehr\\s+gut\\p{L}*|ausgezeichnet\\p{L}*|hervorragend\\p{L}*|spitze'],['schlecht','schlecht\\p{L}*|mies\\p{L}*'],['mittel','mittelmäßig\\p{L}*|mittel\\s+mäßig\\p{L}*|mittel|durchschnittlich\\p{L}*|passabel'],['gut','gut(?:e[rnms]?)?(?!\\s+angewelkt)']],BEWL=['sehr gut','gut','mittel','schlecht'],BEDL=['nass','normal','trocken'];
+const ERNTEW=W('ernte\\p{L}*|geerntet|gemäht|mähen|siliert|einsiliert|gehäckselt|eingefahren','iu');
+function verstehen(text,H=heute()){
+ const a=vorbereiten(text),o={sm:null,bed:null,bew:null,ref:null,analyse:null,mais:null,von:H,bis:null,arbeit:'Sonstiges',kultur:'',schnitt:null,silos:[],orte:[],felder:[],ha:null,m3:null,notiz:'',fragen:[]};if(!text.trim())return o;
+ let m=new RegExp('(?<![\\d,.\\p{L}])'+ZN+'\\s*(?:ha|hektar)'+R,'u').exec(a.s);if(m){o.ha=num(m[1]);weg(a,m)}
+ m=new RegExp('(?<![\\d,.\\p{L}])'+ZN+'\\s*(?:m3|kubikmeter|kubik)'+R,'u').exec(a.s);if(m){o.m3=num(m[1]);weg(a,m)}
+ {const an={};let n=0;for(const[k,,,re]of ANA){const m=new RegExp(L+'(?:'+re+')\\s*(?:von\\s+|=|:)?\\s*(\\d+(?:[.,]\\d+)?)','u').exec(a.s);if(m){an[k]=parseFloat(m[1].replace(',','.'));weg(a,m);n++}}if(n){o.analyse=an}}
+ o.mais=verhaeltnis(a);
+ const arb=ARB.find(([n,r])=>W(r).test(a.s)),sc=schnittAus(a),dueng=arb&&['Düngung','Fütterung','Bodenbearbeitung','Pflege'].includes(arb[0])&&!/silo|fallgrube/.test(a.s);
+ let sperre=null;if(sc&&!dueng){o.schnitt=sc.n;weg(a,sc.m)}else if(sc)sperre=sc.m;
+ if(sperre){const i=sperre.index,n=sperre[0].length;a.s=a.s.slice(0,i)+'x'.repeat(n)+a.s.slice(i+n)}
+ const d=daten(a,H);if(d)Object.assign(o,d);
+ siloListe(a,o.silos);
+ const T=namenSuchen(a),offen=[];for(const t of T){if(t.wahl)offen.push(t);else o[t.art==='silo'?'silos':t.art==='ort'?'orte':'felder'].push(...t.ziele)}
+ for(const t of offen){const L2=t.art==='silo'?o.silos:o.felder;if(!t.wahl.some(w=>L2.includes(w)))o.fragen.push({name:t.name,art:t.art,wahl:t.wahl})}
+ const sil=o.silos.length||o.fragen.some(f=>f.art==='silo'),flaeche=o.felder.length||o.orte.length||o.fragen.length;
+ const kt=[];let k2=a.s;for(const[r,n]of KULT){const x=W(r).exec(k2);if(x){kt.push({i:x.index,n,x});k2=k2.slice(0,x.index)+'\u0001'.repeat(x[0].length)+k2.slice(x.index+x[0].length)}}
+ if(arb&&arb[0]==='Fütterung'&&W('anschnitt|futterwechsel').test(a.s))o.arbeit='Fütterung';
+ else if(o.schnitt)o.arbeit='Ernte';else if(arb)o.arbeit=arb[0];else if(kt.length&&(sil||flaeche))o.arbeit='Ernte';
+ if(o.arbeit==='Fütterung'&&kt.length&&sil&&!W('anschnitt|futterwechsel|\\p{L}*fütter\\p{L}*').test(a.s))o.arbeit='Ernte';
+ if(['Ernte','Anbau','Silieren','Pflege'].includes(o.arbeit)&&kt.length){kt.sort((x,y)=>x.i-y.i);o.kultur=eins(kt.map(x=>x.n)).join(' + ');kt.forEach(x=>weg(a,x.x))}
+ if(o.analyse||o.arbeit==='Untersuchung'){o.arbeit='Untersuchung';o.analyse??={}}
+ if(o.schnitt&&!o.kultur&&o.arbeit!=='Untersuchung')o.kultur='Gras';
+ if(o.arbeit==='Ernte'||o.arbeit==='Anbau'||a.s.replace(W(WEGW,'gu'),'').replace(/[\u0001\s.,]/g,'')){let x;const re=W(WEGW);while(x=re.exec(a.s))weg(a,x)}
+ let wechsel=null;
+ const bw=BEW.find(([,re])=>W(re,'iu').test(a.s)),ktx=/qualität|schnitt|silage|futter|milch|kühe|kuh|fress|frisst|geschmeckt|silo/i.test(text)&&!(/tank|melk|vorkühler|reinig|gewaschen/i.test(text)&&!/qualität|schnitt|silage|futter|fress|silo/i.test(text));const tl=teilText(T.filter(t=>t.teil&&!T.some(x=>!x.teil&&!x.wahl&&x.ziele.includes(t.ziele[0])))); if(sil&&!o.schnitt&&!(arb&&['Ernte','Silieren','Anbau'].includes(arb[0]))&&(LEER.test(text)||OFFEN.test(text)||o.mais!=null)){o.arbeit='Fütterung';if(LEER.test(text)&&OFFEN.test(text)&&o.silos.length>1){const te=siloTeile(text);if(te)wechsel=te}}
+ if(bw&&ktx&&o.arbeit!=='Untersuchung'){o.bew=bw[0];if(!ERNTEW.test(text)&&!['Anbau','Düngung','Bodenbearbeitung','Pflege','Silieren'].includes(o.arbeit)&&!(o.kultur&&o.kultur!=='Gras'&&!o.schnitt&&!o.silos.length)){o.ref=o.schnitt;o.schnitt=null;o.arbeit='Fütterung';o.kultur='';o.bewNur=true;
+  if(!o.silos.length&&!o.ref&&!o.fragen.some(f=>f.art==='silo')){const of=S.namen.silos.map(x=>siloStand(x.name)).filter(x=>x.offen).map(x=>x.n);if(of.length===1)o.silos=[...of];else if(of.length)o.fragen.push({name:'Silo',frage:'Für welches Silo ist die Bewertung?',art:'silo',wahl:of})}}}
+ if(o.arbeit==='Ernte'&&!o.bewNur){for(const[b,re]of[['nass','nass(?:e[rnms]?)?|feucht(?:e[rnms]?)?|verregnet'],['trocken','(?:gut\\s+|schön\\s+)?angewelkt|trocken(?:e[rnms]?)?'],['normal','normal(?:e[rnms]?)?']]){const m=W(b==='nass'?re:re,'iu').exec(a.s);if(m){o.bed=b;weg(a,m);break}}}
+ if(['Ernte','Silieren'].includes(o.arbeit)&&!o.bewNur){const SM='siliermittel\\p{L}*|silierhilfe\\p{L}*|milchsäurebakterien|impfmittel\\p{L}*|milchsäure|bakterien';let m=W('(?:ohne|kein(?:e[nmrs]?)?)\\s+(?:'+SM+')','iu').exec(a.s);if(m){o.sm='ohne';weg(a,m)}else if(m=W('(?:mit\\s+|\\+\\s*)?(?:'+SM+')','iu').exec(a.s)){o.sm='mit';if(/siliermittel|silierhilfe|impfmittel/i.test(m[0])||/^mit\s/i.test(m[0]))weg(a,m)}}
+ delete o.bewNur;
+ o.notiz=wechsel||[...tl,rest(a)].filter(Boolean).join('. ');if(o.notiz)o.notiz=o.notiz[0].toUpperCase()+o.notiz.slice(1);
+ for(const k of['silos','orte','felder'])o[k]=eins(o[k]);return o}
+/* offene Frage ohne Antwort: nichts erfinden, Wort behalten */
+function abschluss(o){const e={...o,silos:[...o.silos],felder:[...o.felder]};for(const f of o.fragen||[])if(f.frage)continue;else if(f.art==='feld')e.felder.push(f.name);else e.notiz=[e.notiz,f.name].filter(Boolean).join(', ');delete e.fragen;return e}
+
+/* ---------- Suche ---------- */
+const FRAG=new Set('wann war waren haben wir hab ich welche welcher welches was wie zeig zeige mir alle einträge eintrag suche such letzte letzter letztes letzten gemacht jahr silo feld'.split(' '));
+function suchen(text,f={}){const a=vorbereiten(text),q=[];let feldName=null,m;
+ const sc=schnittAus(a);if(sc){weg(a,sc.m);q.push(e=>e.schnitt===sc.n)}
+ m=/(?<!\d)(20\d\d)(?!\d)/.exec(a.s);if(m){const j=m[1];weg(a,m);q.push(e=>e.von.startsWith(j))}
+ m=W('('+MP+')').exec(a.s);if(m){const mo=p2(mon(m[1]));weg(a,m);q.push(e=>e.von.slice(5,7)===mo||(e.bis||'').slice(5,7)===mo)}
+ const sl=[];siloListe(a,sl);eins(sl).forEach(s=>q.push(e=>e.silos.includes(s)));
+ const N=S.namen,fq=(ziele)=>{const z=new Set(ziele);N.mehrdeutig.forEach(x=>{if(x.art==='feld'&&x.wahl.some(w=>z.has(w)))z.add(x.name)});return e=>e.felder.some(x=>z.has(x))};
+ const imOrt=o=>{const z=new Set(N.felder.filter(x=>x.ort===o).map(x=>x.name));N.mehrdeutig.forEach(x=>{if(x.art==='feld'&&x.wahl.every(w=>z.has(w)))z.add(x.name)});return e=>e.orte.includes(o)||e.felder.some(x=>z.has(x))};
+ const felder=[];for(const t of namenSuchen(a)){const z=t.wahl?[t.name,...t.wahl]:t.ziele;if(t.art==='silo'){t.gruppe?z.forEach(s=>q.push(e=>e.silos.includes(s))):q.push(e=>e.silos.some(s=>z.includes(s))||(t.wahl&&e.notiz.includes(t.name)))}else if(t.art==='ort')q.push(imOrt(t.name));else if(t.teil)q.push(e=>e.notiz.toLowerCase().includes(t.teil.toLowerCase()));else felder.push({name:t.name,z})}
+ if(f.feld){if(N.orte.some(o=>o.name===f.feld))q.push(imOrt(f.feld));else felder.push({name:f.feld,z:[f.feld]})}
+ for(const[r,n]of KULT){const x=W(r).exec(a.s);if(x){weg(a,x);q.push(e=>(e.kultur+' '+e.notiz).toLowerCase().includes(n.toLowerCase())||(n==='Silomais'&&/mais/i.test(e.notiz)))}}
+ for(const n of ARBEITEN){const x=W(n.toLowerCase().replace('/','\\/')).exec(a.s);if(x){weg(a,x);q.push(e=>e.arbeit===n||e.notiz.toLowerCase().includes(n.toLowerCase()))}}
+ for(const w of a.s.match(/[\p{L}\d]+/gu)||[])if(!RAND.has(w)&&!FRAG.has(w))q.push(e=>[e.notiz,e.kultur,e.arbeit,e.bed||'',e.sm?e.sm+' siliermittel':'',e.bew||'',...e.silos,...e.orte,...e.felder].join(' ').toLowerCase().includes(w));
+ if(f.jahr)q.push(e=>e.von.startsWith(f.jahr));if(f.arbeit)q.push(e=>e.arbeit===f.arbeit);if(f.schnitt)q.push(e=>e.schnitt===+f.schnitt);if(f.silo)q.push(e=>e.silos.includes(f.silo));
+ const basis=sortiert().filter(e=>q.every(x=>x(e))).reverse(),t=basis.filter(e=>felder.every(x=>fq(x.z)(e)));let ort=null,ganz=[];
+ if(felder.length===1){const x=felder[0],fd=N.felder.find(y=>x.z.includes(y.name));ort=fd&&fd.ort;if(ort)ganz=basis.filter(e=>e.orte.includes(ort)&&!e.felder.some(y=>N.felder.find(z=>z.name===y)?.ort===ort)&&!t.includes(e)&&![...x.z,...N.mehrdeutig.filter(y=>y.wahl.some(w=>x.z.includes(w))).map(y=>y.name)].some(w=>new RegExp('(ohne|außer|ausser).*'+L+w.replace(/[^\p{L}\d ]/gu,'.')+R,'iu').test(e.notiz))&&['Ernte','Anbau','Düngung','Bodenbearbeitung','Pflege'].includes(e.arbeit))}
+ return{treffer:t,ganz,ort,feld:felder[0]?.name}}
+const sortiert=()=>[...S.eintraege].sort((a,b)=>a.von<b.von?-1:a.von>b.von?1:0);
+
+/* ---------- Anzeige ---------- */
+const $=i=>document.getElementById(i),V=$('v');
+function h(t,p,...k){const e=document.createElement(t);for(const x in p||{}){const w=p[x];if(x.startsWith('on'))e.addEventListener(x.slice(2),w);else if(x==='class')e.className=w;else if(x==='style')e.style.cssText=w;else if(w===true)e.setAttribute(x,'');else if(w!==false&&w!=null)e.setAttribute(x,w)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e}
+let tT;function toast(t,knopf,fn){const b=$('toast');b.replaceChildren(h('span',null,t),knopf?h('button',{onclick:()=>{b.hidden=true;fn()}},knopf):'');b.hidden=false;clearTimeout(tT);tT=setTimeout(()=>b.hidden=true,knopf?9000:5000)}
+const farbe=a=>'var(--'+(FARBE[a]||'sonst')+')';
+function titel(e){if(e.arbeit==='Untersuchung')return'Futtermitteluntersuchung';if(e.bew&&!e.schnitt&&e.arbeit==='Fütterung'&&(!e.silos.length||e.silos.every(n=>!siloEreignis(e,n))))return'Bewertung: '+e.bew+(e.ref?' ('+e.ref+'. Schnitt)':'');if(!e.schnitt&&e.silos.length&&e.arbeit==='Fütterung'){const x=new Set(e.silos.map(n=>siloEreignis(e,n)));if(x.size>1)return'Silowechsel';if(x.has('leer'))return'Silo fertig verfüttert';if(x.has('offen'))return'Silo geöffnet';if(e.mais!=null)return'Verhältnis Gras/Mais'}if(e.schnitt)return e.schnitt+'. Schnitt'+(e.kultur&&e.kultur!=='Gras'?' '+e.kultur:'');if(e.kultur)return e.kultur+' – '+e.arbeit;return e.arbeit}
+function karte(e,klick,jahr){const v=vonIso(e.von),b=e.bis&&vonIso(e.bis),gl=b&&b.getMonth()===v.getMonth();
+ const z=[];const nur=!e.schnitt&&!e.kultur&&e.notiz;
+ if(e.silos.length)z.push(e.silos.join(', '));const f=[...e.orte,...e.felder];if(f.length)z.push(f.join(', '));
+ const gm=[e.ha!=null&&zahl(e.ha)+' ha',e.m3!=null&&zahl(e.m3)+' m³'].filter(Boolean);if(gm.length)z.push(gm.join(' · '));if(e.mais!=null)z.push(vText(e.mais));const qb=[e.bed&&'Ernte '+e.bed,e.sm&&e.sm+' Siliermittel',e.bew&&!/^Bewertung/.test(titel(e))&&'Bewertung: '+e.bew].filter(Boolean);if(qb.length)z.push(qb.join(' · '));if(e.analyse&&anaText(e.analyse))z.push(anaText(e.analyse));
+ return h(klick?'button':'div',{class:'e',onclick:klick||(()=>{})},h('div',{class:'d'+(b?' zwei':'')},h('b',null,b?(gl?v.getDate()+'.–'+b.getDate()+'.':v.getDate()+'.'+(v.getMonth()+1)+'.–'):v.getDate()+'.'),h('span',null,gl||!b?MON[v.getMonth()].slice(0,3)+(jahr?' '+v.getFullYear():' '+WT[v.getDay()]):b.getDate()+'.'+(b.getMonth()+1)+'.')),
+  h('div',{class:'t'},h('b',null,h('span',{class:'pkt',style:'background:'+farbe(e.arbeit)}),titel(e)),z.map(x=>h('div',null,x)),e.notiz&&h('div',{class:nur?'':'dim'},e.notiz)))}
+const bearb=e=>()=>{E={neu:false,o:JSON.parse(JSON.stringify(e))};geh('bearbeiten')};
+
+/* Tage seit dem letzten Schnitt, je Ort, nur laufendes Jahr */
+function schnittStand(H=heute()){const N=S.namen,j=H.slice(0,4),ortVon=f=>{const g=N.mehrdeutig.find(x=>x.art==='feld'&&x.name===f);return N.felder.find(x=>x.name===(g?g.wahl[0]:f))?.ort};
+ const l=S.eintraege.filter(e=>e.schnitt&&e.von.startsWith(j)&&e.von<=H);
+ return (N.orte.length?N.orte.map(o=>o.name):['']).map(o=>{let b=null;for(const e of l){const orte=[...e.orte,...e.felder.map(ortVon).filter(Boolean)];if(o&&orte.length&&!orte.includes(o))continue;const ende=e.bis&&e.bis>e.von?(e.bis>H?H:e.bis):e.von;if(!b||e.schnitt>b.schnitt||(e.schnitt===b.schnitt&&ende>b.ende))b={ort:o,schnitt:e.schnitt,ende}}
+  if(b)b.tage=Math.round((vonIso(H)-vonIso(b.ende))/864e5);return b}).filter(Boolean)}
+/* 25 → 3 Wochen, 4 Tage */
+const wochen=n=>{const w=Math.floor(n/7),t=n%7;return[w&&[w,w===1?'Woche':'Wochen'],(t||!w)&&[t,t===1?'Tag':'Tage']].filter(Boolean)};
+const seitKacheln=()=>schnittStand().map(x=>h('button',{onclick:()=>{Q={t:'',f:{jahr:heute().slice(0,4),schnitt:String(x.schnitt),...(x.ort?{feld:x.ort}:{})}};geh('suche')}},x.ort?h('b',null,x.ort):'',wochen(x.tage).map(([z,w])=>h('span',{class:'wt'},h('strong',null,String(z)),' '+w)),h('div',null,'seit dem '+x.schnitt+'. Schnitt'),h('div',{class:'dim'},'am '+dat(x.ende).replace(/\d{4}$/,'')+(x.tage>6?' · '+x.tage+' Tage':''))));
+
+/* Eintragen */
+let T='',D=null,fest={},E=null,hoert=null;
+function neuD(){const o=verstehen(T);for(const k in fest)o[k]=fest[k];if(fest.felder)o.fragen=o.fragen.filter(f=>f.art!=='feld');if(fest.silos)o.fragen=o.fragen.filter(f=>f.art!=='silo');const be=D?.beantwortet||{};D=o;D.beantwortet={};for(const f of o.fragen)if(be[f.name]){D.beantwortet[f.name]=be[f.name]}}
+function fertig(){const o={...D,silos:[...D.silos],felder:[...D.felder],fragen:[]};for(const f of D.fragen){const w=D.beantwortet[f.name];if(w)o[f.art==='silo'?'silos':'felder'].push(...w);else o.fragen.push(f)}const e=abschluss(o);delete e.beantwortet;e.silos=eins(e.silos);e.felder=eins(e.felder);return e}
+function speichern(e){const n={id:e.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),von:e.von,bis:e.bis&&e.bis>e.von?e.bis:null,arbeit:e.arbeit,kultur:e.kultur||'',schnitt:e.schnitt||null,silos:e.silos,orte:e.orte,felder:e.felder,ha:e.ha??null,m3:e.m3??null,mais:e.mais??null,bed:e.bed||null,sm:e.sm||null,bew:e.bew||null,ref:e.ref||null,analyse:e.analyse&&Object.keys(e.analyse).length?e.analyse:null,notiz:e.notiz||'',stand:Date.now()};if(e.text)n.text=e.text;const i=S.eintraege.findIndex(x=>x.id===n.id),alt=i>=0?S.eintraege[i]:null;if(i>=0)S.eintraege[i]=n;else S.eintraege.push(n);S.meta.offen++;if(!sichern()){if(alt)S.eintraege[i]=alt;else S.eintraege.pop();return null}try{navigator.storage?.persist?.()}catch(_){}return n}
+function loeschen(id){const i=S.eintraege.findIndex(x=>x.id===id);if(i<0)return;const[e]=S.eintraege.splice(i,1);S.geloescht[id]=Date.now();S.meta.offen++;sichern();toast('Eintrag gelöscht','Rückgängig',()=>{delete S.geloescht[id];e.stand=Date.now();S.eintraege.push(e);sichern();zeig()})}
+function leeren(){T='';fest={};D=null;try{localStorage.removeItem(DKEY)}catch(_){}}
+function eintragen(){
+ const of=S.namen.silos.map(x=>siloStand(x.name)).filter(x=>x.offen),offenB=h('button',{id:'offen',class:'silo',onclick:()=>{uT='silos';geh('silos')}},h('b',{style:'font-size:16px'},'Jetzt im Futter'),of.length?of.map(x=>h('div',{style:'margin-top:6px'},h('b',null,x.n),h('div',null,inhalt(x)),x.bew?h('div',null,'Bewertung: '+x.bew.bew+' ('+dat(x.bew.von).replace(/\d{4}$/,'')+')'):'',x.ana&&anaText(x.ana.analyse)?h('div',{class:'dim'},anaText(x.ana.analyse)):'',h('div',{class:'dim'},'offen seit '+dat(x.offen).replace(/\d{4}$/,'')+' · '+wt(tageZw(x.offen,heute()))))):h('div',{class:'dim'},'Noch kein Silo als geöffnet eingetragen. Sag zum Beispiel: „Hochsilo 2 geöffnet am 1. Dezember“.')),seit=h('div',{id:'seit',class:'seit'},seitKacheln()),vor=h('div'),ta=h('textarea',{id:'diktat',class:'diktat',placeholder:'Zum Beispiel: Heute 2. Schnitt, Hochsilo 1 und 2','aria-label':'Eintrag',oninput:()=>{T=ta.value;try{localStorage.setItem(DKEY,T)}catch(_){}if(!T.trim()){fest={}}male()}});ta.value=T;
+ function male(){neuD();seit.hidden=!seit.childElementCount||!!T.trim();offenB.hidden=!S.namen.silos.length||!!T.trim();if(!T.trim()&&!Object.keys(fest).length){vor.replaceChildren();return}
+  const e=fertig();vor.replaceChildren(h('div',{class:'vor'},karte(e,null,true),
+   D.fragen.map(f=>{const w=D.beantwortet[f.name],set=x=>()=>{D.beantwortet[f.name]=x;male()};return h('div',{class:'frage'},h('p',null,f.frage||f.name+': welches?'),h('div',{class:'chips'},f.wahl.map(x=>h('button',{class:w?.length===1&&w[0]===x?'an':'',onclick:set([x])},x)),h('button',{class:w?.length===f.wahl.length?'an':'',onclick:set(f.wahl)},f.wahl.length===2?'Beide':'Alle')),h('p',{class:'dim',style:'margin:8px 0 0;font-weight:400'},'Kannst du auch offen lassen.'))}),
+   h('div',{class:'reihe'},h('button',{id:'aendern',onclick:()=>{E={neu:true,o:{...e}};geh('bearbeiten')}},'Ändern'),h('button',{id:'verwerfen',onclick:()=>{const t=T,f=fest;leeren();zeig();toast('Verworfen','Rückgängig',()=>{T=t;fest=f;zeig()})}},'Verwerfen')),
+   h('button',{id:'speichern',class:'haupt',style:'margin-top:10px',onclick:()=>{hoert?.abort?.();const n=speichern({...fertig(),text:T.trim()});if(n){const t=T;leeren();zeig();toast('Gespeichert: '+titel(n)+', '+dat(n.von),'Rückgängig',()=>{S.eintraege=S.eintraege.filter(x=>x.id!==n.id);S.geloescht[n.id]=Date.now();sichern();T=t;zeig()})}}},'Speichern')))}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,kann=SR&&!EIN,mt=h('span',null,'Sprechen'),mik=h('button',{id:'mik',class:'mik',onclick:()=>{
+   if(hoert){hoert.stop();return}const r=hoert=new SR(),basis=T.trim()?T.trim()+' ':'';r.lang='de-AT';r.interimResults=true;r.continuous=false;mik.classList.add('hoert');mt.textContent='Ich höre zu …';
+   r.onresult=ev=>{let s='';for(const x of ev.results)s+=x[0].transcript;T=basis+s.trim();ta.value=T;try{localStorage.setItem(DKEY,T)}catch(_){}male()};
+   r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')toast('Das Mikrofon ist nicht erlaubt. Du kannst das Mikrofon auf der Tastatur nehmen.');else if(ev.error==='network')toast('Zum Sprechen braucht es Internet. Tippen geht immer.');else if(ev.error==='no-speech')toast('Ich habe nichts gehört.')};
+   r.onend=()=>{if(hoert===r)hoert=null;mik.classList.remove('hoert');mt.textContent='Sprechen'};try{r.start()}catch(_){r.onend()}}},h('span',{'aria-hidden':'true',style:'display:flex'},svgMik()),mt);
+ const o=S.meta.offen,mahn=S.eintraege.length&&o>0&&(o>=5||(S.meta.seit&&Date.now()-S.meta.seit>14*864e5));
+ V.replaceChildren(!S.eintraege.length&&!S.namen.felder.length?h('div',{class:'hin'},h('b',null,'Noch keine Daten'),h('div',null,'Lies zuerst deine Datendatei ein. Dann kennt die App deine Felder, Silos und alle alten Einträge.'),leseKnopf('Datendatei einlesen')):'',
+  EIN?h('p',{class:'dim',style:'margin:0 0 10px'},'Testversion zum Ausprobieren. Echte Einträge bitte erst in die fertige App.'):'',
+  mahn?h('div',{class:'hin'},(o===1?'1 Änderung ist':o+' Änderungen sind')+' noch nicht gesichert.',h('div',null,kannTeilen()?h('button',{id:'mahnsenden',class:'an',onclick:senden},'Sicherung per E-Mail senden'):h('button',{onclick:()=>geh('mehr')},'Zur Sicherung'))):'',
+  seit,offenB,h('div',null,ta,kann?mik:h('p',{class:'dim',style:'margin:8px 0'},'Zum Sprechen: ins Feld tippen und das Mikrofon auf der Tastatur nehmen.'),vor),
+  h('div',null,S.eintraege.length?h('h2',null,'Letzte Einträge'):'',sortiert().slice(-6).reverse().map(e=>karte(e,bearb(e),true))));male()}
+function svgMik(){const n='http://www.w3.org/2000/svg',s=document.createElementNS(n,'svg');for(const[k,v]of Object.entries({width:26,height:26,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':2}))s.setAttribute(k,v);const p=document.createElementNS(n,'path');p.setAttribute('d','M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4');s.append(p);return s}
+
+/* Bearbeiten */
+function bearbeiten(){if(!E){geh('eintragen');return}const o=E.o,N=S.namen;let offen=false;
+ const dr=(l,id,v,f)=>{const i=h('input',{type:'date',id,onchange:()=>f(i.value)});i.value=v||'';return h('label',null,l,i)};
+ const sel=(id,w,l,f)=>{const s=h('select',{id,onchange:()=>f(s.value)},l.map(x=>h('option',{value:x},x)));s.value=w;return s};
+ const nr=(l,id,v,f)=>{const i=h('input',{id,inputmode:'decimal',autocomplete:'off',oninput:()=>{const x=parseFloat(i.value.replace(',','.'));f(isNaN(x)?null:x)}});i.value=v==null?'':zahl(v);return h('label',null,l,i)};
+ const tog=(liste,x,cb)=>h('button',{'aria-pressed':String(liste.includes(x)),class:liste.includes(x)?'an':'',onclick:ev=>{const i=liste.indexOf(x);i<0?liste.push(x):liste.splice(i,1);ev.currentTarget.classList.toggle('an',i<0);ev.currentTarget.setAttribute('aria-pressed',String(i<0));cb&&cb()}},x);
+ const ku=h('input',{id:'kultur',list:'kl',autocomplete:'off',oninput:()=>o.kultur=ku.value.trim()});ku.value=o.kultur;
+ const no=h('textarea',{id:'notiz',rows:2,oninput:()=>o.notiz=no.value.trim()});no.value=o.notiz;
+ const fb=h('div',{class:'chips'}),malF=()=>{const alle=eins([...N.felder.map(x=>x.name),...o.felder]),n=h('input',{id:'neufeld',placeholder:'Neues Feldstück','aria-label':'Neues Feldstück',style:'flex:1 1 180px'});fb.replaceChildren(...(offen?alle:o.felder).map(x=>tog(o.felder,x)),offen?h('div',{class:'reihe',style:'width:100%'},n,h('button',{style:'flex:0 0 auto',onclick:()=>{const x=n.value.trim();if(!x)return;if(!N.felder.some(f=>falte(f.name)===falte(x))){N.felder.push({name:x,ort:N.orte[0]?.name||'',auch:[]});S.meta.offen++;sichern()}const w=N.felder.find(f=>falte(f.name)===falte(x)).name;if(!o.felder.includes(w))o.felder.push(w);malF()}},'Anlegen')):h('button',{id:'feldmehr',onclick:()=>{offen=true;malF()}},o.felder.length?'Weitere …':'Feldstück wählen'))};malF();
+ const sb=h('div',{class:'chips'}),malS=()=>sb.replaceChildren(...[1,2,3,4,5,6,7].map(n=>h('button',{class:o.schnitt===n?'an':'',style:'min-width:44px;padding:8px 10px;flex:1','aria-pressed':String(o.schnitt===n),onclick:()=>{o.schnitt=o.schnitt===n?null:n;malS()}},n+'.')));malS();
+ const gi=h('input',{id:'gras',inputmode:'numeric',autocomplete:'off'}),mi=h('input',{id:'mais',inputmode:'numeric',autocomplete:'off'}),pz=(a,b,f)=>a.oninput=()=>{const v=parseInt(a.value,10);if(v>=0&&v<=100){f(v);b.value=100-v}else{o.mais=null;if(!a.value)b.value=''}};pz(mi,gi,v=>o.mais=v);pz(gi,mi,v=>o.mais=100-v);if(o.mais!=null){mi.value=o.mais;gi.value=100-o.mais}
+ const vb=h('div',{class:'reihe feldset'},h('label',null,'Gras %',gi),h('label',null,'Mais %',mi)),vz=()=>vb.hidden=!o.silos.some(sandwich);vz();
+ const wahl1=(l,k,id)=>{const c=h('div',{class:'chips',id}),m=()=>c.replaceChildren(...l.map(x=>h('button',{class:o[k]===x?'an':'','aria-pressed':String(o[k]===x),style:'flex:1',onclick:()=>{o[k]=o[k]===x?null:x;m()}},x)));m();return c};
+ o.analyse??=null;const an=o.analyse||{},ab=h('div',{class:'feldset'},h('b',{style:'display:block;font-size:15px;font-weight:400;color:var(--dim);margin-bottom:5px'},'Werte der Untersuchung'),h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:10px'},ANA.map(([k,n,u])=>{const i=h('input',{id:'a-'+k,inputmode:'decimal',autocomplete:'off',oninput:()=>{const v=parseFloat(i.value.replace(',','.'));o.analyse??={};if(isNaN(v))delete o.analyse[k];else o.analyse[k]=v}});i.value=an[k]==null?'':zahl(an[k]);return h('label',null,n+(u?' ('+u+')':''),i)})));
+ const bedB=h('div',{class:'feldset'},h('b',{style:'display:block;font-size:15px;font-weight:400;color:var(--dim);margin-bottom:5px'},'Bedingungen bei der Ernte'),wahl1(BEDL,'bed','f-bed'),h('b',{style:'display:block;font-size:15px;font-weight:400;color:var(--dim);margin:12px 0 5px'},'Siliermittel'),wahl1(['mit','ohne'],'sm','f-sm'));
+ const sicht=()=>{ab.hidden=o.arbeit!=='Untersuchung';bedB.hidden=!['Ernte','Silieren'].includes(o.arbeit)&&!o.schnitt};sicht();
+ const set=(t,...k)=>h('div',{class:'feldset'},h('b',null,t),k);
+ V.replaceChildren(h('div',null,h('div',{class:'reihe feldset'},dr('Datum','von',o.von,v=>{if(v)o.von=v}),dr('Bis (wenn länger)','bis',o.bis,v=>o.bis=v||null)),
+  set('Arbeit',sel('arbeit',o.arbeit,ARBEITEN,v=>{o.arbeit=v;sicht()})),h('datalist',{id:'kl'},eins([...KULT.map(k=>k[1]),...S.eintraege.map(e=>e.kultur)]).filter(Boolean).map(x=>h('option',{value:x}))),
+  h('label',{class:'feldset'},'Kultur',ku),set('Schnitt',sb),
+  N.silos.length?set('Silo',h('div',{class:'chips'},eins([...N.silos.map(x=>x.name),...o.silos]).map(x=>tog(o.silos,x,vz)))):'',vb,N.orte.length?set('Ort',h('div',{class:'chips'},eins([...N.orte.map(x=>x.name),...o.orte]).map(x=>tog(o.orte,x)))):'',set('Feldstücke',fb),
+  h('div',{class:'reihe feldset'},nr('Hektar','ha',o.ha,v=>o.ha=v),nr('Kubikmeter','m3',o.m3,v=>o.m3=v)),bedB,set('Bewertung',wahl1(BEWL,'bew','f-bew')),ab,h('label',{class:'feldset'},'Notiz',no),
+  h('button',{id:'sichern',class:'haupt',onclick:()=>{if(!o.silos.some(sandwich))o.mais=null;if(o.arbeit!=='Untersuchung')o.analyse=null;const n=speichern(E.neu?{...o,text:T.trim()}:o);if(!n)return;if(E.neu)leeren();E=null;history.length>1&&!direkt?history.back():geh('eintragen');toast('Gespeichert: '+titel(n)+', '+dat(n.von))}},'Speichern'),
+  E.neu?'':h('button',{id:'loeschen',class:'weg',onclick:()=>{loeschen(o.id);E=null;history.back()}},'Eintrag löschen')))}
+
+/* Kalender */
+let J=new Date().getFullYear(),M=new Date().getMonth(),tag=null;
+const proTag=(y)=>{const m={};for(const e of sortiert()){let d=e.von;const b=e.bis||e.von;for(let i=0;d<=b&&i<60;i++){if(d.startsWith(y))(m[d]??=[]).push(e);d=plus(d,1)}}return m};
+const bg=l=>{const f=eins(l.map(e=>farbe(e.arbeit)));return f.length>1?`background:linear-gradient(135deg,${f[0]} 50%,${f[1]} 50%)`:'background:'+f[0]};
+const jahrLeiste=(t,a,b)=>h('div',{class:'jahr'},h('button',{'aria-label':'Zurück',onclick:a},'‹'),h('b',null,t),h('button',{'aria-label':'Weiter',onclick:b},'›'));
+function kalender(){const pt=proTag(String(J)),n=S.eintraege.filter(e=>e.von.startsWith(J)).length;
+ V.replaceChildren(jahrLeiste(J,()=>{J--;zeig()},()=>{J++;zeig()}),h('div',{class:'monate'},MON.map((mn,i)=>{const e=(new Date(J,i,1).getDay()+6)%7,t=new Date(J,i+1,0).getDate();return h('button',{class:'m','aria-label':mn+' '+J,onclick:()=>{M=i;tag=null;geh('monat')}},h('b',null,mn),h('div',{class:'g'},Array(e).fill(0).map(()=>h('i')),Array.from({length:t},(_,k)=>{const l=pt[J+'-'+p2(i+1)+'-'+p2(k+1)];return h('i',l?{class:'v',style:bg(l)}:null,k+1)})))})),
+ h('div',{class:'leg'},ARBEITEN.map(a=>h('span',null,h('span',{class:'pkt',style:'background:'+farbe(a)}),a))),h('p',{class:'dim'},n===1?'1 Eintrag':n+' Einträge'))}
+function monat(){const pt=proTag(String(J)),e=(new Date(J,M,1).getDay()+6)%7,t=new Date(J,M+1,0).getDate(),pr=J+'-'+p2(M+1),H=heute();
+ const l=sortiert().filter(x=>tag?(x.von<=tag&&(x.bis||x.von)>=tag):(x.von.startsWith(pr)||(x.bis||'').startsWith(pr)));const schritt=n=>()=>{const d=new Date(J,M+n,1);J=d.getFullYear();M=d.getMonth();tag=null;zeig()};
+ const lst=jahrLeiste(MON[M]+' '+J,schritt(-1),schritt(1));lst.querySelector('b').style.fontSize='23px';
+ V.replaceChildren(lst,h('div',{class:'g gross'},['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>h('span',{class:'dim'},x)),Array(e).fill(0).map(()=>h('span')),Array.from({length:t},(_,k)=>{const d=pr+'-'+p2(k+1),x=pt[d];return h('button',{class:(x?'v ':'')+(d===H?'heute':''),style:(x?bg(x):'')+(tag===d?';box-shadow:0 0 0 3px var(--ink)':''),'aria-label':dat(d),onclick:()=>{tag=tag===d?null:d;zeig()}},k+1)})),
+ h('div',null,tag?h('button',{id:'neutag',style:'width:100%;margin:6px 0',onclick:()=>{E={neu:true,o:{...abschluss(verstehen('')),von:tag}};geh('bearbeiten')}},'Neuer Eintrag am '+dat(tag)):'',l.map(x=>karte(x,bearb(x))),l.length?'':h('p',{class:'dim'},tag?'An diesem Tag ist nichts eingetragen.':'In diesem Monat ist nichts eingetragen.')))}
+
+/* Übersicht: Silos und Jahre */
+const fuellung=e=>(e.schnitt||['Ernte','Silieren'].includes(e.arbeit)),ende=e=>e.bis||e.von,tageZw=(a,b)=>Math.round((vonIso(b)-vonIso(a))/864e5);
+function siloStand(n,H=heute()){const l=sortiert().filter(e=>e.silos.includes(n)&&e.von<=H);let leer=null,offen=null,f=[],dauer=null,mais=null,bew=null,ana=null;
+ for(const e of l){const x=siloEreignis(e,n);if(x==='leer'){dauer=offen?tageZw(offen,e.von):null;leer=e.von;offen=null;f=[];mais=null}else if(e.mais!=null)mais=e.mais;if(x==='leer'){bew=null;ana=null}else{if(e.bew&&!fuellung(e))bew=e;if(e.analyse)ana=e}if(x==='leer'){}else if(x==='offen')offen??=e.von;else if(fuellung(e)){if(!leer&&f.length&&f[0].von.slice(0,4)!==e.von.slice(0,4)){f=[];offen=null}f.push(e)}}
+ if(offen&&f.length&&offen<f[0].von)offen=null;
+ return{n,mais,bew,ana,f:f.reverse(),offen,leer,dauer,unsicher:!leer&&f.length>0,l}}
+const futterF=k=>/mais/i.test(k)?'#f2cf63':/roggen/i.test(k)?'#c9c489':/gras/i.test(k)||!k?'#a9d59b':'#d5dadb';
+const wt=n=>wochen(n).map(x=>x.join(' ')).join(', ');
+const inhalt=s=>sandwich(s.n)?(s.mais!=null?'Sandwich · '+vText(s.mais):'Sandwich · Verhältnis noch nicht angegeben'):'Grassilage'+(s.f.some(e=>e.schnitt)?' · '+eins(s.f.filter(e=>e.schnitt).map(e=>e.schnitt)).sort((a,b)=>b-a).map(n=>n+'.').join(', ').replace(/, ([^,]*)$/,' und $1')+' Schnitt':'');
+function standText(s){return s.offen?'Offen seit '+dat(s.offen)+' · '+wt(tageZw(s.offen,heute())):!s.f.length&&s.leer?'Leer seit '+dat(s.leer)+(s.dauer!=null?' · hat '+wt(s.dauer)+' gereicht':''):s.f.length&&s.leer?'Voll, noch nicht geöffnet':''}
+const turm=s=>s.f.length?h('div',{class:'turm'},s.f.map(e=>h('div',{style:'background:'+futterF(e.kultur)},h('b',null,e.schnitt?titel(e):(e.kultur||e.arbeit)+(e.arbeit==='Silieren'?' (zugekauft)':'')),' · '+(e.bis?dat(e.von).replace(/\d{4}$/,'')+'–':'')+dat(ende(e)),h('small',null,[...e.orte,...e.felder].join(', ')||'Feld nicht notiert'),(()=>{const b=e.schnitt&&S.eintraege.filter(x=>x.ref===e.schnitt&&x.bew&&x.von.slice(0,4)===e.von.slice(0,4)&&x.von>=e.von&&(!x.silos.length||x.silos.includes(s.n))).sort((a,b)=>a.von<b.von?1:-1)[0],t=[e.bed&&'Ernte '+e.bed,e.sm&&e.sm+' Siliermittel',(e.bew||b)&&'Bewertung: '+(b?b.bew:e.bew)].filter(Boolean);return t.length?h('small',null,t.join(' · ')):''})()))):'';
+let uT='silos',siloN=null,jO='';
+const umsch=()=>h('div',{class:'wahl'},[['silos','Silos'],['jahre','Jahre vergleichen']].map(([k,t])=>h('button',{id:'u-'+k,class:uT===k?'an':'','aria-pressed':String(uT===k),onclick:()=>{uT=k;V.scrollTop=0;zeig()}},t)));
+function silos(){if(uT==='jahre')return jahre();const l=S.namen.silos.map(x=>siloStand(x.name)),J4=heute().slice(0,4),N=S.namen.mehrdeutig.filter(x=>x.art==='silo').map(x=>x.name);
+ const un=sortiert().filter(e=>e.von.startsWith(J4)&&fuellung(e)&&!e.silos.length&&N.some(n=>e.notiz.includes(n))).reverse();
+ const of=l.filter(s=>s.offen);V.replaceChildren(umsch(),of.length?h('div',{class:'hin'},h('b',null,'Zurzeit offen'),of.map(s=>h('div',null,s.n+' · '+wt(tageZw(s.offen,heute()))))):'',h('p',{class:'dim',style:'margin:0 0 12px'},'Oben liegt, was zuletzt hineingekommen ist. Tipp auf ein Silo für den Verlauf.'),h('div',null,l.map(s=>h('button',{class:'silo',onclick:()=>{siloN=s.n;geh('silo')}},h('b',null,s.n),standText(s)?h('span',{class:'stand'},standText(s)):'',sandwich(s.n)&&s.mais!=null?h('div',null,vText(s.mais)):'',turm(s),!s.f.length&&!s.leer?h('div',{class:'dim'},'Noch nichts eingetragen'):''))),
+  un.length?h('div',null,h('h2',null,'Silo nicht genau bekannt'),un.map(e=>karte(e,bearb(e),true))):'')}
+function silo(){const s=siloStand(siloN||S.namen.silos[0]?.name||'');const neu=t=>()=>{E={neu:true,o:{...abschluss(verstehen('')),arbeit:'Fütterung',silos:[s.n],notiz:t}};geh('bearbeiten')};
+ V.replaceChildren(h('div',null,standText(s)?h('p',{class:'stand',style:'font-size:19px;margin:0 0 6px'},standText(s)):'',turm(s),s.unsicher?h('p',{class:'dim'},'„Fertig verfüttert“ wurde bei diesem Silo noch nie eingetragen. Deshalb siehst du hier alles aus dem Jahr '+s.f[0].von.slice(0,4)+', auch wenn ein Teil schon verfüttert ist.'):'',
+  sandwich(s.n)?h('p',{style:'margin:8px 0 0;font-size:18px'},s.mais!=null?vText(s.mais):'Verhältnis Gras/Mais noch nicht angegeben'):'',h('div',{class:'reihe',style:'margin:14px 0 0'},h('button',{id:'s-offen',onclick:neu('Geöffnet')},'Geöffnet'),h('button',{id:'s-leer',onclick:neu('Fertig verfüttert')},'Fertig verfüttert')),sandwich(s.n)?h('button',{id:'s-mais',style:'width:100%;margin-top:10px',onclick:neu('')},'Verhältnis Gras/Mais angeben'):'',h('div',{style:'height:14px'}),h('h2',null,'Verlauf'),[...s.l].reverse().map(e=>karte(e,bearb(e),true))))}
+function ortsFilter(o){if(!o)return()=>true;const N=S.namen,z=new Map(N.felder.map(f=>[f.name,f.ort]));N.mehrdeutig.forEach(m=>{if(m.art==='feld')z.set(m.name,z.get(m.wahl[0]))});return e=>{const l=[...e.orte,...e.felder.map(f=>z.get(f)).filter(Boolean)];return!l.length||l.includes(o)}}
+function jahresWerte(o){const ok=ortsFilter(o),m={};for(const e of sortiert()){const j=e.von.slice(0,4),y=m[j]??={s:{},ma:null,me:null,ha:{Anbau:[],Ernte:[]},ra:null,re:null};if(e.schnitt&&ok(e))y.s[e.schnitt]??=e.von;
+  if(/silomais/i.test(e.kultur)&&(e.arbeit==='Anbau'||e.arbeit==='Ernte')){y[e.arbeit==='Anbau'?'ma':'me']??=e.von;y.ha[e.arbeit].push(e.ha)}
+  if(/grünroggen/i.test(e.kultur)&&(e.arbeit==='Anbau'||e.arbeit==='Ernte'))y[e.arbeit==='Anbau'?'ra':'re']??=e.von}return m}
+function jahre(){const m=jahresWerte(jO),js=Object.keys(m).sort().reverse(),mx=Math.max(5,...js.flatMap(j=>Object.keys(m[j].s).map(Number))),k=d=>d?dat(d).replace(/\d{4}$/,''):'–';
+ const pos=d=>{const x=vonIso(d),t=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();return Math.max(0,Math.min(6.95,x.getMonth()-3+(x.getDate()-1)/t))/7*100};
+ const such=(j,n)=>()=>{Q={t:'',f:{jahr:j,schnitt:String(n),...(jO?{feld:jO}:{})}};geh('suche')};
+ const er=js.filter(j=>m[j].s[1]).map(j=>m[j].s[1]).sort((a,b)=>a.slice(5)<b.slice(5)?-1:1);
+ const ha=y=>{const v=[y.ha.Anbau,y.ha.Ernte].filter(l=>l.length&&l.every(x=>x!=null)).map(l=>l.reduce((a,b)=>a+b,0));return v.length?zahl(Math.round(Math.max(...v)*100)/100):'–'};
+ V.replaceChildren(umsch(),S.namen.orte.length>1?h('div',{class:'wahl'},[['','Alle'],...S.namen.orte.map(o=>[o.name,o.name])].map(([o,t])=>h('button',{class:jO===o?'an':'','aria-pressed':String(jO===o),onclick:()=>{jO=o;zeig()}},t))):'',
+ h('div',null,h('h2',null,'Wann war welcher Schnitt?'),er.length>1?h('p',{class:'dim',style:'margin:0 0 8px'},'1. Schnitt am frühesten am '+dat(er[0])+', am spätesten am '+dat(er.at(-1))+'.'):'',
+  h('div',{class:'mk'},['Apr','Mai','Jun','Jul','Aug','Sep','Okt'].map(x=>h('span',null,x))),js.map(j=>h('div',{class:'zeile'},h('b',null,j),h('div',{class:'bahn'},Object.entries(m[j].s).map(([n,d])=>h('button',{style:'left:min('+pos(d).toFixed(2)+'%,calc(100% - 24px))','aria-label':n+'. Schnitt am '+dat(d),onclick:such(j,n)},n)))))),
+ h('div',null,h('h2',null,'Beginn und Abstand'),h('table',null,h('thead',null,h('tr',null,h('th',null,''),Array.from({length:mx},(_,i)=>h('th',null,i+1+'.')))),h('tbody',null,js.map(j=>h('tr',null,h('th',null,j),Array.from({length:mx},(_,i)=>{const d=m[j].s[i+1],v=m[j].s[i];return h('td',null,k(d),d&&v?[h('small',null,tageZw(v,d)+' T'),h('small',null,Math.floor(tageZw(v,d)/7)+'W '+tageZw(v,d)%7+'T')]:'')}))))),
+  h('p',{class:'dim'},'Darunter der Abstand zum Beginn des vorigen Schnitts, in Tagen und in Wochen und Tagen (5W 1T = 5 Wochen, 1 Tag).'+(jO?' Einträge ohne Ort zählen bei beiden Orten mit.':''))),
+ h('div',null,h('h2',null,'Silomais und Grünroggen'),h('table',null,h('thead',null,h('tr',null,['','Mais Anbau','Mais Ernte','Mais ha','Roggen Ernte','Roggen Anbau'].map(x=>h('th',null,x)))),h('tbody',null,js.map(j=>{const y=m[j];return h('tr',null,h('th',null,j),[k(y.ma),k(y.me),ha(y),k(y.re),k(y.ra)].map(x=>h('td',null,x)))}))),h('p',{class:'dim'},'Alle Orte zusammen. „–“ heißt: nicht oder nicht vollständig notiert.')))}
+
+/* Suche */
+let Q={t:'',f:{}};
+function suche(){const erg=h('div'),i=h('input',{id:'suchtext',type:'search',placeholder:'Zum Beispiel: 3. Schnitt Hochsilo 1','aria-label':'Suche',autocomplete:'off',style:'font-size:19px;min-height:56px',oninput:()=>{Q.t=i.value;mal()}});i.value=Q.t;
+ const s=(k,l,w)=>{const x=h('select',{id:'f-'+k,'aria-label':l,onchange:()=>{Q.f[k]=x.value;mal()}},h('option',{value:''},l),w.map(([a,b])=>h('option',{value:a},b)));x.value=Q.f[k]||'';return x},eq=l=>l.map(x=>[x,x]),jahre=eins(S.eintraege.map(e=>e.von.slice(0,4))).sort().reverse();
+ function mal(){const r=suchen(Q.t,Q.f),o=[];const grp=l=>{let y='';for(const e of l){const j=e.von.slice(0,4);if(j!==y){y=j;const n=l.filter(x=>x.von.startsWith(j)).length;o.push(h('h2',null,h('span',{style:'color:var(--red)'},j),h('span',{class:'dim',style:'font-weight:400'},'  '+n)))}o.push(karte(e,bearb(e)))}};
+  o.push(h('p',{class:'dim',id:'anzahl'},r.treffer.length===1?'1 Eintrag':r.treffer.length+' Einträge'));grp(r.treffer);if(r.ganz.length){o.push(h('div',{class:'hin',style:'margin-top:24px'},h('b',null,r.ort+' gesamt'),h('div',{class:'dim'},'Hier ist nur „'+r.ort+'“ notiert. Das kann '+r.feld+' auch betreffen: '+r.ganz.length)));grp(r.ganz)}
+  erg.replaceChildren(...o)}
+ V.replaceChildren(i,h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'},s('jahr','Alle Jahre',eq(jahre)),s('schnitt','Alle Schnitte',[1,2,3,4,5,6,7].map(n=>[n,n+'. Schnitt'])),s('silo','Alle Silos',eq(S.namen.silos.map(x=>x.name))),s('feld','Alle Felder',eq([...S.namen.orte,...S.namen.felder].map(x=>x.name))),s('arbeit','Alle Arbeiten',eq(ARBEITEN)),h('button',{id:'zurueckgesetzt',onclick:()=>{Q={t:'',f:{}};zeig()}},'Zurücksetzen')),erg);mal()}
+
+/* Mehr: Sicherung, Export, Namen */
+let dl=null;
+async function datei(name,inhalt,typ){if(EIN){if(!dl){toast('In dieser Testansicht geht das Speichern von Dateien nicht.');return false}try{await dl.save({filename:name,data:inhalt});return true}catch(_){toast('Nicht gespeichert.');return false}}
+ const u=URL.createObjectURL(new Blob([inhalt],{type:typ})),a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4);return true}
+const sText=()=>JSON.stringify({format:S.format,version:S.version,namen:S.namen,eintraege:sortiert(),geloescht:S.geloescht,mail:S.meta.mail||''},null,1);
+function gesichert(){S.meta.sicherung=Date.now();S.meta.offen=0;sichern();zeig()}
+const csv=()=>{const q=x=>{x=x==null?'':String(x);if(/^[=+\-@\t]/.test(x))x="'"+x;return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};return'\ufeff'+[['Von','Bis','Arbeit','Kultur','Schnitt','Silo','Ort','Feldstück','Hektar','Kubikmeter','Mais %','Bedingungen','Siliermittel','Bewertung','Untersuchung','Notiz'],...sortiert().map(e=>[dat(e.von),e.bis?dat(e.bis):'',e.arbeit,e.kultur,e.schnitt,e.silos.join(', '),e.orte.join(', '),e.felder.join(', '),e.ha==null?'':zahl(e.ha),e.m3==null?'':zahl(e.m3),e.mais??'',e.bed||'',e.sm||'',e.bew?e.bew+(e.ref?' ('+e.ref+'. Schnitt)':''):'',e.analyse?anaText(e.analyse):'',e.notiz])].map(r=>r.map(q).join(';')).join('\r\n')};
+function einlesen(txt){let o;try{o=JSON.parse(txt.replace(/^\ufeff/,''))}catch(_){}if(!o||o.format!=='betriebskalender'||!Array.isArray(o.eintraege)){toast('Das ist keine Datei vom Betriebskalender.');return null}
+ let neu=0,upd=0;const ls=x=>Array.isArray(x)?x.filter(y=>typeof y==='string'):[],nz=x=>typeof x==='number'&&isFinite(x)?x:null,st=x=>typeof x==='string'?x:'',D8=/^\d{4}-\d\d-\d\d$/;
+ const del=o.geloescht||{};for(const id in del){const e=S.eintraege.find(x=>x.id===id);if(e&&(e.stand||0)<del[id])S.eintraege.splice(S.eintraege.indexOf(e),1);if(!S.eintraege.some(x=>x.id===id))S.geloescht[id]=Math.max(S.geloescht[id]||0,+del[id]||0)}
+ for(const r of o.eintraege){if(!r||!r.id||!D8.test(r.von))continue;const e={id:String(r.id),von:r.von,bis:D8.test(r.bis)?r.bis:null,arbeit:ARBEITEN.includes(r.arbeit)?r.arbeit:'Sonstiges',kultur:typeof r.kultur==='number'&&r.schnitt?'Gras':st(r.kultur),schnitt:nz(r.schnitt),silos:ls(r.silos),orte:ls(r.orte),felder:ls(r.felder),ha:nz(r.ha),m3:nz(r.m3),mais:nz(r.mais)!=null&&r.mais>=0&&r.mais<=100?r.mais:null,bed:BEDL.includes(r.bed)?r.bed:null,sm:['mit','ohne'].includes(r.sm)?r.sm:null,bew:BEWL.includes(r.bew)?r.bew:null,ref:nz(r.ref),analyse:r.analyse&&typeof r.analyse==='object'?Object.fromEntries(ANA.map(([k])=>[k,nz(r.analyse[k])]).filter(x=>x[1]!=null)):null,notiz:st(r.notiz),stand:nz(r.stand)||0};if(r.text)e.text=st(r.text);
+  if((S.geloescht[e.id]||0)>e.stand)continue;const i=S.eintraege.findIndex(x=>x.id===e.id);if(i<0){S.eintraege.push(e);delete S.geloescht[e.id];neu++}else if((S.eintraege[i].stand||0)<e.stand){S.eintraege[i]=e;upd++}}
+ for(const k in S.namen)for(const n of(o.namen||{})[k]||[]){if(!n||!st(n.name))continue;const x=S.namen[k].find(y=>y.name===n.name||(y.auch||[]).includes(n.name));if(!x)S.namen[k].push(n);else{if(n.art)x.art=n.art;if(n.auch)x.auch=eins([...(x.auch||[]),...ls(n.auch)]);if(n.teile)x.teile=eins([...(x.teile||[]),...ls(n.teile)])}}
+ if(!S.meta.mail&&st(o.mail))S.meta.mail=o.mail;bereinigen();altDaten();sichern();return{neu,upd}}
+function leseKnopf(t){const i=h('input',{type:'file',id:'datei',accept:'application/json,text/plain,application/octet-stream,.json,.txt',hidden:true,onchange:async()=>{const f=i.files[0];i.value='';if(!f)return;fertigGelesen(einlesen(await f.text()))}});
+ const ta=h('textarea',{id:'eintext',rows:4,placeholder:'Text hier einfügen','aria-label':'Text aus der Datei'}),box=h('div',{hidden:true,style:'margin-top:8px'},h('p',{class:'dim',style:'margin:0 0 6px'},'Datei öffnen, den ganzen Text markieren und kopieren. Dann hier lange drücken und „Einfügen“ wählen.'),ta,h('button',{id:'textlesen',style:'width:100%;margin-top:8px',onclick:()=>fertigGelesen(einlesen(ta.value))},'Text einlesen'));
+ return h('div',null,i,h('button',{id:'einlesen',style:'width:100%',onclick:()=>i.click()},t),h('button',{id:'alstext',style:'width:100%;margin-top:8px;border:0;background:none;text-decoration:underline',onclick:()=>{box.hidden=!box.hidden}},'Geht nicht? Als Text einfügen'),box)}
+const fertigGelesen=r=>{if(r){zeig();toast(r.neu||r.upd?r.neu+' Einträge eingelesen'+(r.upd?', '+r.upd+' aktualisiert':''):'Alles schon vorhanden.')}};
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(ort()==='mehr')zeig()});
+function kannTeilen(){try{return!EIN&&!!navigator.canShare?.({files:[new File(['x'],'x.txt',{type:'text/plain'})]})}catch(_){return false}}
+async function senden(){const n='betriebskalender-sicherung-'+heute();let kop=false;if(S.meta.mail)try{await navigator.clipboard.writeText(S.meta.mail);kop=true}catch(_){}
+ try{await navigator.share({files:[new File([sText()],n+'.txt',{type:'text/plain'})],title:'Sicherung Betriebskalender '+dat(heute())});gesichert();toast('Schau bitte kurz nach, ob die E-Mail bei dir angekommen ist.')}catch(e){if(e.name!=='AbortError')toast('Senden ging nicht. Speichere die Sicherung bitte als Datei.')}}
+function mehr(){const n='betriebskalender-sicherung-'+heute(),teil=kannTeilen(),ml=h('input',{id:'mail',type:'email',autocomplete:'email',onchange:()=>{S.meta.mail=ml.value.trim();sichern()}});ml.value=S.meta.mail||'';
+ V.replaceChildren(inst?h('div',{class:'hin'},'Betriebskalender als App aufs Handy legen.',h('div',null,h('button',{onclick:async()=>{inst.prompt();await inst.userChoice;inst=null;zeig()}},'App installieren'))):'',
+ h('h2',null,'Sicherung'),h('p',{class:'dim'},(S.meta.sicherung?'Letzte Sicherung: '+dat(iso(new Date(S.meta.sicherung)))+'. ':'Noch keine Sicherung gemacht. ')+'Die Einträge liegen nur auf diesem Gerät. Schick dir die Sicherung deshalb regelmäßig per E-Mail.'),
+ h('div',{class:'knoepfe'},h('label',null,'Deine E-Mail-Adresse für die Sicherung',ml),teil?h('button',{class:'haupt',id:'senden',onclick:senden},'Sicherung per E-Mail senden'):'',teil?h('p',{class:'dim',style:'margin:0'},'Wähl dein E-Mail-Programm aus. Die Adresse ist schon kopiert: beim Empfänger lange drücken und „Einfügen“ wählen.'):'',
+  h('button',{id:'sdatei',class:teil?'':'haupt',onclick:async()=>{if(await datei(n+'.json',sText(),'application/json')){gesichert();toast('Sicherung gespeichert.')}}},'Sicherung als Datei speichern'),leseKnopfBreit('Sicherung oder Daten einlesen'),
+  h('button',{id:'csv',onclick:()=>datei('betriebskalender-'+heute()+'.csv',csv(),'text/csv')},'Tabelle für Excel speichern')),
+ h('h2',null,'Namen'),h('p',{class:'dim'},'Hier legst du Felder und Silos an und gibst an, wie sie beim Sprechen noch heißen.'),h('div',{class:'knoepfe'},[['felder','Feldstücke'],['silos','Silos'],['orte','Orte']].map(([k,t])=>h('button',{id:'n-'+k,onclick:()=>{nk=k;nn=null;geh('namen')}},t+' ('+S.namen[k].length+')'))),
+ h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.3'))}
+const leseKnopfBreit=leseKnopf;
+let nk='felder',nn=null;const NT={felder:'Feldstücke',silos:'Silos',orte:'Orte'},AF={felder:'felder',silos:'silos',orte:'orte'};
+function namen(){const l=S.namen[nk];if(!nn){V.replaceChildren(h('button',{id:'neuname',class:'haupt',onclick:()=>{nn={neu:true,o:{name:'',auch:[],ort:S.namen.orte[0]?.name||''}};zeig()}},'Neu anlegen'),h('div',{class:'liste',style:'margin-top:10px'},[...l].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>h('button',{class:'n',onclick:()=>{nn={x,o:JSON.parse(JSON.stringify(x))};zeig()}},h('b',null,x.name),x.auch?.length?h('div',{class:'dim'},'auch: '+x.auch.join(', ')):'',x.teile?.length?h('div',{class:'dim'},'Teile: '+x.teile.join(', ')):''))));return}
+ const o=nn.o,a=h('input',{id:'nname'}),b=h('textarea',{id:'nauch',rows:3});a.value=o.name;b.value=(o.auch||[]).join(', ');const tf=nk==='felder'?h('textarea',{id:'nteile',rows:2}):null;if(tf)tf.value=(o.teile||[]).join(', ');const c=nk==='felder'&&S.namen.orte.length?h('select',{id:'nort'},S.namen.orte.map(x=>h('option',{value:x.name},x.name))):null;if(c)c.value=o.ort;
+ V.replaceChildren(h('label',{class:'feldset'},'Name',a),h('label',{class:'feldset'},'Auch gesprochen oder geschrieben als (mit Beistrich trennen)',b),tf?h('label',{class:'feldset'},'Namen von Teilflächen (mit Beistrich trennen)',tf):'',c?h('label',{class:'feldset'},'Ort',c):'',
+ h('button',{class:'haupt',id:'nsichern',onclick:()=>{const n=a.value.trim();if(!n){toast('Bitte einen Namen eingeben.');return}if(l.some(x=>x!==nn.x&&falte(x.name)===falte(n))){toast('Diesen Namen gibt es schon.');return}const au=eins(b.value.split(',').map(x=>x.trim()).filter(Boolean));
+  const te=tf?eins(tf.value.split(',').map(x=>x.trim()).filter(Boolean)):[];if(nn.neu)l.push({name:n,auch:au,...(te.length?{teile:te}:{}),...(c?{ort:c.value}:{})});else{const alt=nn.x.name;if(alt!==n){const um=z=>z.map(y=>y===alt?n:y);for(const e of S.eintraege)if(e[AF[nk]].includes(alt)){e[AF[nk]]=um(e[AF[nk]]);e.stand=Date.now()}if(nk==='orte')S.namen.felder.forEach(f=>{if(f.ort===alt)f.ort=n});const art={felder:'feld',silos:'silo'}[nk];S.namen.gruppen.forEach(g=>{if(g.art===art)g.glieder=um(g.glieder)});S.namen.mehrdeutig.forEach(g=>{if(g.art===art)g.wahl=um(g.wahl)});if(!au.includes(alt))au.push(alt)}nn.x.name=n;nn.x.auch=au;if(tf)nn.x.teile=te;if(c)nn.x.ort=c.value}
+  S.meta.offen++;sichern();nn=null;zeig();toast('Gespeichert.')}},'Speichern'),
+ nn.neu?'':h('button',{class:'weg',id:'nweg',onclick:()=>{const i=l.indexOf(nn.x),x=nn.x;l.splice(i,1);S.meta.offen++;sichern();nn=null;zeig();toast('„'+x.name+'“ entfernt. Alte Einträge bleiben.','Rückgängig',()=>{l.splice(i,0,x);sichern();zeig()})}},'Aus der Liste entfernen'))}
+
+/* Ansichten */
+const SEITEN={eintragen:['Eintragen',eintragen],kalender:['Kalender',kalender],monat:['Kalender',monat,'kalender'],silos:['Übersicht',silos],silo:['',silo,'silos'],suche:['Suche',suche],mehr:['Mehr',mehr],namen:['',namen,'mehr'],bearbeiten:['',bearbeiten,'x']};
+let EIN=!!window.claude||self!==top,direkt=true,rollen={},letzte=null;
+const ort=()=>SEITEN[location.hash.slice(1)]?location.hash.slice(1):'eintragen',geh=x=>{direkt=false;location.hash=x};
+function zeig(){const o=ort(),s=SEITEN[o];if(o!=='eintragen'&&hoert){hoert.abort()}if(letzte)rollen[letzte]=V.scrollTop;s[1]();$('titel').textContent=o==='bearbeiten'?(E?.neu?'Neuer Eintrag':'Eintrag ändern'):o==='namen'?NT[nk]:o==='silo'?siloN||'Silo':o==='eintragen'?'Betriebskalender':s[0];$('zurueck').hidden=!s[2];
+ for(const a of $('nav').children)a.hash.slice(1)===(s[2]||o)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');V.scrollTop=letzte===o||s[2]!=='x'&&letzte==='bearbeiten'?rollen[o]||0:0;letzte=o}
+$('zurueck').onclick=()=>{if(ort()==='namen'&&nn){nn=null;zeig();return}if(ort()==='bearbeiten')E=null;direkt?geh(SEITEN[ort()][2]==='x'?'eintragen':SEITEN[ort()][2]):history.back()};
+addEventListener('hashchange',zeig);addEventListener('storage',e=>{if(e.key===KEY&&ort()!=='bearbeiten'){laden();zeig()}});
+let tagS=heute();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&heute()!==tagS){tagS=heute();if(ort()==='eintragen')zeig()}});
+laden();try{T=localStorage.getItem(DKEY)||''}catch(_){}zeig();
+if(EIN){window.claude?.use?.('downloads').then(x=>dl=x).catch(()=>{});if(S.meta.daten!==6)fetch('daten-2019-2026.json').then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const alt=S;S={...S,namen:leer().namen,eintraege:S.eintraege.filter(e=>e.stand>0)};if(!einlesen(t))S=alt;else{S.meta.daten=6;sichern();if(ort()!=='bearbeiten')zeig()}}).catch(()=>{})}
+else if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
