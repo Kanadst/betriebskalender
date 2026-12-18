@@ -244,10 +244,21 @@ function eintragen(){
    h('div',{class:'reihe'},h('button',{id:'aendern',onclick:()=>{E={neu:true,o:{...e}};geh('bearbeiten')}},'Ändern'),h('button',{id:'verwerfen',onclick:()=>{const t=T,f=fest;leeren();zeig();toast('Verworfen','Rückgängig',()=>{T=t;fest=f;zeig()})}},'Verwerfen')),
    h('button',{id:'speichern',class:'haupt',style:'margin-top:10px',onclick:()=>{hoert?.abort?.();const n=speichern({...fertig(),text:T.trim()});if(n){const t=T;leeren();zeig();toast('Gespeichert: '+titel(n)+', '+dat(n.von),'Rückgängig',()=>{S.eintraege=S.eintraege.filter(x=>x.id!==n.id);S.geloescht[n.id]=Date.now();sichern();T=t;zeig()})}}},'Speichern')))}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,kann=SR&&!EIN,mt=h('span',null,'Sprechen'),mik=h('button',{id:'mik',class:'mik',onclick:()=>{
-   if(hoert){hoert.stop();return}const r=hoert=new SR(),basis=T.trim()?T.trim()+' ':'';r.lang='de-AT';r.interimResults=true;r.continuous=false;mik.classList.add('hoert');mt.textContent='Ich höre zu …';
-   r.onresult=ev=>{let s='';for(const x of ev.results)s+=x[0].transcript;T=basis+s.trim();ta.value=T;try{localStorage.setItem(DKEY,T)}catch(_){}male()};
-   r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')toast('Das Mikrofon ist nicht erlaubt. Du kannst das Mikrofon auf der Tastatur nehmen.');else if(ev.error==='network')toast('Zum Sprechen braucht es Internet. Tippen geht immer.');else if(ev.error==='no-speech')toast('Ich habe nichts gehört.')};
-   r.onend=()=>{if(hoert===r)hoert=null;mik.classList.remove('hoert');mt.textContent='Sprechen'};try{r.start()}catch(_){r.onend()}}},h('span',{'aria-hidden':'true',style:'display:flex'},svgMik()),mt);
+   if(hoert){hoert.stop(true);return}
+   /* erst nach 3 Sekunden Sprechpause aufhören; Android beendet die Erkennung oft früher, dann sofort weiterhören */
+   const basis=T.trim()?T.trim()+' ':'';let fest='',jetzt='',letzt=Date.now(),gehoert=false,aus=false,hand=false,fehler=false,r=null,n=0;
+   const zeigT=()=>{T=(basis+fest+' '+jetzt).replace(/\s+/g,' ').trim();ta.value=T;try{localStorage.setItem(DKEY,T)}catch(_){}male()};
+   const ende=()=>{if(hoert!==ses)return;clearInterval(uhr);hoert=null;mik.classList.remove('hoert');mt.textContent='Sprechen';if(!gehoert&&!fehler&&!hand)toast('Ich habe nichts gehört.')};
+   const ses=hoert={stop:m=>{hand=!!m;aus=true;try{r.stop()}catch(_){ende()}},abort:()=>{aus=true;try{r.abort()}catch(_){}ende()}};
+   const uhr=setInterval(()=>{if(!aus&&Date.now()-letzt>(gehoert?3000:8000))ses.stop()},200);
+   /* Chrome verweigert den Neustart manchmal: dann kurz warten und nochmal, bis die Pause-Uhr abläuft */
+   const neu=()=>{if(aus||hoert!==ses)return ende();try{los()}catch(_){setTimeout(neu,300)}};
+   const los=()=>{n++;r=new SR();r.lang='de-AT';r.interimResults=true;r.continuous=true;
+    r.onresult=ev=>{const L=[];for(const x of ev.results){const t=x[0].transcript.trim();if(!t)continue;const v=L.at(-1)?.toLowerCase();if(v!=null&&t.toLowerCase().startsWith(v))L[L.length-1]=t;else if(v==null||!v.startsWith(t.toLowerCase()))L.push(t)}jetzt=L.join(' ');if(fest&&fest.toLowerCase().endsWith(jetzt.toLowerCase()))jetzt='';gehoert=true;letzt=Date.now();zeigT()};
+    r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){fehler=true;toast('Das Mikrofon ist nicht erlaubt. Du kannst das Mikrofon auf der Tastatur nehmen.')}else if(ev.error==='network'){fehler=true;toast('Zum Sprechen braucht es Internet. Tippen geht immer.')}else if(ev.error==='audio-capture'){fehler=true;toast('Das Mikrofon geht gerade nicht.')}};
+    r.onend=()=>{if(jetzt&&!fest.toLowerCase().endsWith(jetzt.toLowerCase()))fest=(fest+' '+jetzt).trim();jetzt='';if(!aus&&!fehler&&n<300)neu();else ende()};
+    r.start()};
+   mik.classList.add('hoert');mt.textContent='Ich höre zu … (Tippen beendet)';neu()}},h('span',{'aria-hidden':'true',style:'display:flex'},svgMik()),mt);
  const o=S.meta.offen,mahn=S.eintraege.length&&o>0&&(o>=5||(S.meta.seit&&Date.now()-S.meta.seit>14*864e5));
  V.replaceChildren(!S.eintraege.length&&!S.namen.felder.length?h('div',{class:'hin'},h('b',null,'Noch keine Daten'),h('div',null,'Lies zuerst deine Datendatei ein. Dann kennt die App deine Felder, Silos und alle alten Einträge.'),leseKnopf('Datendatei einlesen')):'',
   EIN?h('p',{class:'dim',style:'margin:0 0 10px'},'Testversion zum Ausprobieren. Echte Einträge bitte erst in die fertige App.'):'',
@@ -370,7 +381,7 @@ function mehr(){const n='betriebskalender-sicherung-'+heute(),teil=kannTeilen(),
   h('button',{id:'sdatei',class:teil?'':'haupt',onclick:async()=>{if(await datei(n+'.json',sText(),'application/json')){gesichert();toast('Sicherung gespeichert.')}}},'Sicherung als Datei speichern'),leseKnopfBreit('Sicherung oder Daten einlesen'),
   h('button',{id:'csv',onclick:()=>datei('betriebskalender-'+heute()+'.csv',csv(),'text/csv')},'Tabelle für Excel speichern')),
  h('h2',null,'Namen'),h('p',{class:'dim'},'Hier legst du Felder und Silos an und gibst an, wie sie beim Sprechen noch heißen.'),h('div',{class:'knoepfe'},[['felder','Feldstücke'],['silos','Silos'],['orte','Orte']].map(([k,t])=>h('button',{id:'n-'+k,onclick:()=>{nk=k;nn=null;geh('namen')}},t+' ('+S.namen[k].length+')'))),
- h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.8'))}
+ h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.11'))}
 const leseKnopfBreit=leseKnopf;
 let nk='felder',nn=null;const NT={felder:'Feldstücke',silos:'Silos',orte:'Orte'},AF={felder:'felder',silos:'silos',orte:'orte'};
 function namen(){const l=S.namen[nk];if(!nn){V.replaceChildren(h('button',{id:'neuname',class:'haupt',onclick:()=>{nn={neu:true,o:{name:'',auch:[],ort:S.namen.orte[0]?.name||''}};zeig()}},'Neu anlegen'),h('div',{class:'liste',style:'margin-top:10px'},[...l].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>h('button',{class:'n',onclick:()=>{nn={x,o:JSON.parse(JSON.stringify(x))};zeig()}},h('b',null,x.name),x.auch?.length?h('div',{class:'dim'},'auch: '+x.auch.join(', ')):'',x.teile?.length?h('div',{class:'dim'},'Teile: '+x.teile.join(', ')):''))));return}
