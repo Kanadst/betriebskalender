@@ -111,7 +111,7 @@ function daten(a,H){ // a={s,r}: Datum suchen und ausblanken
  re=new RegExp('(?<![\\p{L}\\d,.])(?:(?:vom|am|seit|ab)\\s+)?(?:(?:'+'montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag'+'),?\\s+(?:den\\s+)?)?(\\d{1,2})'+MT+YR,'gu');
  while(m=re.exec(a.s)){const v=ok(+m[1],m[2]?+m[2]:mon(m[3]),+(m[4]||m[5]||0));if(v){weg(a,m);return{von:v,bis:null}}}
  m=W('(vorgestern|gestern)\\s+(?:und|bis)\\s+(gestern|heute)').exec(a.s);if(m){weg(a,m);return{von:plus(H,m[1]==='gestern'?-1:-2),bis:plus(H,m[2]==='gestern'?-1:0)}}
- m=W('(heute|gestern|vorgestern)(?:\\s+(?:morgen|früh|abend|vormittag|nachmittag|mittag))?').exec(a.s);if(m){weg(a,m);return{von:plus(H,{heute:0,gestern:-1,vorgestern:-2}[m[1]]),bis:null}}
+ m=W('(heute|gestern|vorgestern|jetzt|soeben|gerade eben|gerade)(?:\\s+(?:morgen|früh|abend|vormittag|nachmittag|mittag))?').exec(a.s);if(m){weg(a,m);return{von:plus(H,{gestern:-1,vorgestern:-2}[m[1]]||0),bis:null}}
  m=W('(?:(?:am|letzten|vorigen)\\s+)?(sonntag|montag|dienstag|mittwoch|donnerstag|freitag|samstag)').exec(a.s);if(m){weg(a,m);const z=['sonntag','montag','dienstag','mittwoch','donnerstag','freitag','samstag'].indexOf(m[1]);return{von:plus(H,-((jetzt.getDay()-z+7)%7)),bis:null}}
  return null}
 function weg(a,m){const n=m[0].length,f='\u0001'.repeat(n);a.s=a.s.slice(0,m.index)+f+a.s.slice(m.index+n);a.r=a.r.slice(0,m.index)+f+a.r.slice(m.index+n)}
@@ -387,7 +387,7 @@ function mehr(){const n='betriebskalender-sicherung-'+heute(),teil=kannTeilen(),
   h('button',{id:'sdatei',class:teil?'':'haupt',onclick:async()=>{if(await datei(n+'.json',sText(),'application/json')){gesichert();toast('Sicherung gespeichert.')}}},'Sicherung als Datei speichern'),leseKnopfBreit('Sicherung oder Daten einlesen'),
   h('button',{id:'csv',onclick:()=>datei('betriebskalender-'+heute()+'.csv',csv(),'text/csv')},'Tabelle für Excel speichern')),
  h('h2',null,'Namen'),h('p',{class:'dim'},'Hier legst du Felder und Silos an und gibst an, wie sie beim Sprechen noch heißen.'),h('div',{class:'knoepfe'},[['felder','Feldstücke'],['silos','Silos'],['orte','Orte']].map(([k,t])=>h('button',{id:'n-'+k,onclick:()=>{nk=k;nn=null;geh('namen')}},t+' ('+S.namen[k].length+')'))),
- h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.20'))}
+ h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.21'))}
 const leseKnopfBreit=leseKnopf;
 let nk='felder',nn=null;const NT={felder:'Feldstücke',silos:'Silos',orte:'Orte'},AF={felder:'felder',silos:'silos',orte:'orte'};
 function namen(){const l=S.namen[nk];if(!nn){V.replaceChildren(h('button',{id:'neuname',class:'haupt',onclick:()=>{nn={neu:true,o:{name:'',auch:[],ort:S.namen.orte[0]?.name||''}};zeig()}},'Neu anlegen'),h('div',{class:'liste',style:'margin-top:10px'},[...l].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>h('button',{class:'n',onclick:()=>{nn={x,o:JSON.parse(JSON.stringify(x))};zeig()}},h('b',null,x.name),x.auch?.length?h('div',{class:'dim'},'auch: '+x.auch.join(', ')):'',x.teile?.length?h('div',{class:'dim'},'Teile: '+x.teile.join(', ')):''))));return}
