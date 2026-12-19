@@ -51,6 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 .gross{gap:4px;padding:0 0 8px}.gross>*{text-align:center}.gross button{min-height:46px;padding:0;border-color:transparent;background:var(--soft)}.gross button.v{color:#fff;font-weight:700}.gross button.heute{outline:2px solid var(--red)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0 0;font-size:15px}
 .liste button.n{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 0}
+#toast span{white-space:pre-line}#toast.gross span{text-align:left;font-size:20px;font-weight:700;line-height:1.35}#toast.gross{padding-block:12px}
 #toast{position:fixed;left:12px;right:12px;bottom:84px;background:light-dark(#1b2226,#eef1ee);color:light-dark(#fff,#14191c);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;max-width:640px;margin:auto;min-height:56px}#toast span{flex:1}#toast button{background:none;border-color:currentColor}
 .weg{color:var(--red);width:100%;margin-top:12px}.knoepfe{display:grid;gap:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -208,7 +209,9 @@ const sortiert=()=>[...S.eintraege].sort((a,b)=>a.von<b.von?-1:a.von>b.von?1:0);
 /* ---------- Anzeige ---------- */
 const $=i=>document.getElementById(i),V=$('v');
 function h(t,p,...k){const e=document.createElement(t);for(const x in p||{}){const w=p[x];if(x.startsWith('on'))e.addEventListener(x.slice(2),w);else if(x==='class')e.className=w;else if(x==='style')e.style.cssText=w;else if(w===true)e.setAttribute(x,'');else if(w!==false&&w!=null)e.setAttribute(x,w)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e}
-let tT;function toast(t,knopf,fn){const b=$('toast');b.replaceChildren(h('span',null,t),knopf?h('button',{onclick:()=>{b.hidden=true;fn()}},knopf):'');b.hidden=false;clearTimeout(tT);tT=setTimeout(()=>b.hidden=true,knopf?9000:5000)}
+let tT;function toast(t,knopf,fn,ms,gross){const b=$('toast');b.classList.toggle('gross',!!gross);b.replaceChildren(h('span',null,t),knopf?h('button',{onclick:()=>{b.hidden=true;fn()}},knopf):'');b.hidden=false;clearTimeout(tT);tT=setTimeout(()=>b.hidden=true,ms||(knopf?9000:5000))}
+/* Kontrollmeldung für Silos: „Traunsteinsilo Moserseitig: jetzt leer“ */
+function meldung(n){if(n.schnitt||['Ernte','Silieren'].includes(n.arbeit))return null;const d=n.von===heute()?'':' (am '+dat(n.von).replace(/\d{4}$/,'')+')',l=n.silos.map(x=>{const z=siloEreignis(n,x);return z?x+': '+(z==='leer'?'jetzt leer':'jetzt geöffnet')+d+(z==='offen'&&n.mais!=null&&sandwich(x)?'\n'+vText(n.mais):''):n.mais!=null&&sandwich(x)?x+': '+vText(n.mais):null}).filter(Boolean);return l.length?l.join('\n'):null}
 const farbe=a=>'var(--'+(FARBE[a]||'sonst')+')';
 function titel(e){if(e.arbeit==='Untersuchung')return'Futtermitteluntersuchung';if(e.bew&&!e.schnitt&&e.arbeit==='Fütterung'&&(!e.silos.length||e.silos.every(n=>!siloEreignis(e,n))))return'Bewertung: '+e.bew+(e.ref?' ('+e.ref+'. Schnitt)':'');if(!e.schnitt&&e.silos.length&&e.arbeit==='Fütterung'){const x=new Set(e.silos.map(n=>siloEreignis(e,n)));if(x.size>1)return'Silowechsel';if(x.has('leer'))return'Silo fertig verfüttert';if(x.has('offen'))return'Silo geöffnet';if(e.mais!=null)return'Verhältnis Gras/Mais'}if(e.schnitt)return e.schnitt+'. Schnitt'+(e.kultur&&e.kultur!=='Gras'?' '+e.kultur:'');if(e.kultur)return e.kultur+' – '+e.arbeit;return e.arbeit}
 function karte(e,klick,jahr){const v=vonIso(e.von),b=e.bis&&vonIso(e.bis),gl=b&&b.getMonth()===v.getMonth();
@@ -242,7 +245,7 @@ function eintragen(){
   const e=fertig();vor.replaceChildren(h('div',{class:'vor'},karte(e,null,true),
    D.fragen.map(f=>{const w=D.beantwortet[f.name],set=x=>()=>{D.beantwortet[f.name]=x;male()};return h('div',{class:'frage'},h('p',null,f.frage||f.name+': welches?'),h('div',{class:'chips'},f.wahl.map(x=>h('button',{class:w?.length===1&&w[0]===x?'an':'',onclick:set([x])},x)),h('button',{class:w?.length===f.wahl.length?'an':'',onclick:set(f.wahl)},f.wahl.length===2?'Beide':'Alle')),h('p',{class:'dim',style:'margin:8px 0 0;font-weight:400'},'Kannst du auch offen lassen.'))}),
    h('div',{class:'reihe'},h('button',{id:'aendern',onclick:()=>{E={neu:true,o:{...e}};geh('bearbeiten')}},'Ändern'),h('button',{id:'verwerfen',onclick:()=>{const t=T,f=fest;leeren();zeig();toast('Verworfen','Rückgängig',()=>{T=t;fest=f;zeig()})}},'Verwerfen')),
-   h('button',{id:'speichern',class:'haupt',style:'margin-top:10px',onclick:()=>{hoert?.abort?.();const n=speichern({...fertig(),text:T.trim()});if(n){const t=T;leeren();zeig();toast('Gespeichert: '+titel(n)+', '+dat(n.von),'Rückgängig',()=>{S.eintraege=S.eintraege.filter(x=>x.id!==n.id);S.geloescht[n.id]=Date.now();sichern();T=t;zeig()})}}},'Speichern')))}
+   h('button',{id:'speichern',class:'haupt',style:'margin-top:10px',onclick:()=>{hoert?.abort?.();const n=speichern({...fertig(),text:T.trim()});if(n){const t=T;leeren();zeig();const mg=meldung(n);toast(mg||'Gespeichert: '+titel(n)+', '+dat(n.von),'Rückgängig',()=>{S.eintraege=S.eintraege.filter(x=>x.id!==n.id);S.geloescht[n.id]=Date.now();sichern();T=t;zeig()},mg?3500:0,!!mg)}}},'Speichern')))}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,kann=SR&&!EIN,mt=h('span',null,'Sprechen'),mik=h('button',{id:'mik',class:'mik',onclick:()=>{
    if(hoert){hoert.stop(true);return}
    /* erst nach 3 Sekunden Sprechpause aufhören; Android beendet die Erkennung oft früher, dann sofort weiterhören */
@@ -289,7 +292,7 @@ function bearbeiten(){if(!E){geh('eintragen');return}const o=E.o,N=S.namen;let o
   h('label',{class:'feldset'},'Kultur',ku),set('Schnitt',sb),
   N.silos.length?set('Silo',h('div',{class:'chips'},eins([...N.silos.map(x=>x.name),...o.silos]).map(x=>tog(o.silos,x,vz)))):'',vb,N.orte.length?set('Ort',h('div',{class:'chips'},eins([...N.orte.map(x=>x.name),...o.orte]).map(x=>tog(o.orte,x)))):'',set('Feldstücke',fb),
   h('div',{class:'reihe feldset'},nr('Hektar','ha',o.ha,v=>o.ha=v),nr('Kubikmeter','m3',o.m3,v=>o.m3=v)),bedB,set('Bewertung',wahl1(BEWL,'bew','f-bew')),ab,h('label',{class:'feldset'},'Notiz',no),
-  h('button',{id:'sichern',class:'haupt',onclick:()=>{{const v=$('von')?.value,b=$('bis')?.value;if(/^\d{4}-\d\d-\d\d$/.test(v||''))o.von=v;o.bis=/^\d{4}-\d\d-\d\d$/.test(b||'')&&b>o.von?b:null}if(!o.silos.some(sandwich))o.mais=null;if(o.arbeit!=='Untersuchung')o.analyse=null;const n=speichern(E.neu?{...o,text:T.trim()}:o);if(!n)return;if(E.neu)leeren();E=null;history.length>1&&!direkt?history.back():geh('eintragen');toast('Gespeichert: '+titel(n)+', '+dat(n.von))}},'Speichern'),
+  h('button',{id:'sichern',class:'haupt',onclick:()=>{{const v=$('von')?.value,b=$('bis')?.value;if(/^\d{4}-\d\d-\d\d$/.test(v||''))o.von=v;o.bis=/^\d{4}-\d\d-\d\d$/.test(b||'')&&b>o.von?b:null}if(!o.silos.some(sandwich))o.mais=null;if(o.arbeit!=='Untersuchung')o.analyse=null;const n=speichern(E.neu?{...o,text:T.trim()}:o);if(!n)return;if(E.neu)leeren();E=null;history.length>1&&!direkt?history.back():geh('eintragen');{const mg=meldung(n);toast(mg||'Gespeichert: '+titel(n)+', '+dat(n.von),null,null,mg?3500:0,!!mg)}}},'Speichern'),
   E.neu?'':h('button',{id:'loeschen',class:'weg',onclick:()=>{loeschen(o.id);E=null;history.back()}},'Eintrag löschen')))}
 
 /* Kalender */
@@ -387,7 +390,7 @@ function mehr(){const n='betriebskalender-sicherung-'+heute(),teil=kannTeilen(),
   h('button',{id:'sdatei',class:teil?'':'haupt',onclick:async()=>{if(await datei(n+'.json',sText(),'application/json')){gesichert();toast('Sicherung gespeichert.')}}},'Sicherung als Datei speichern'),leseKnopfBreit('Sicherung oder Daten einlesen'),
   h('button',{id:'csv',onclick:()=>datei('betriebskalender-'+heute()+'.csv',csv(),'text/csv')},'Tabelle für Excel speichern')),
  h('h2',null,'Namen'),h('p',{class:'dim'},'Hier legst du Felder und Silos an und gibst an, wie sie beim Sprechen noch heißen.'),h('div',{class:'knoepfe'},[['felder','Feldstücke'],['silos','Silos'],['orte','Orte']].map(([k,t])=>h('button',{id:'n-'+k,onclick:()=>{nk=k;nn=null;geh('namen')}},t+' ('+S.namen[k].length+')'))),
- h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.21'))}
+ h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.22'))}
 const leseKnopfBreit=leseKnopf;
 let nk='felder',nn=null;const NT={felder:'Feldstücke',silos:'Silos',orte:'Orte'},AF={felder:'felder',silos:'silos',orte:'orte'};
 function namen(){const l=S.namen[nk];if(!nn){V.replaceChildren(h('button',{id:'neuname',class:'haupt',onclick:()=>{nn={neu:true,o:{name:'',auch:[],ort:S.namen.orte[0]?.name||''}};zeig()}},'Neu anlegen'),h('div',{class:'liste',style:'margin-top:10px'},[...l].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>h('button',{class:'n',onclick:()=>{nn={x,o:JSON.parse(JSON.stringify(x))};zeig()}},h('b',null,x.name),x.auch?.length?h('div',{class:'dim'},'auch: '+x.auch.join(', ')):'',x.teile?.length?h('div',{class:'dim'},'Teile: '+x.teile.join(', ')):''))));return}
