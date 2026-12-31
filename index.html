@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14191c);--soft:light-dark(#eef1ee,#20282c);--ink:light-dark(#1b2226,#eef1ee);--dim:light-dark(#56636a,#a5b1b6);--line:light-dark(#cfd6d4,#3a464c);--bar:#34454f;--red:light-dark(#b0123a,#ff7d96);--btn:#b0123a;
---ernte:#3f8f3a;--anbau:#d19a00;--duengung:#8a5a2b;--boden:#c4552d;--pflege:#12908a;--silieren:#e07b1a;--futter:#8d4fb0;--milch:#2f78c4;--sonst:#77848a;--unters:#b5487a}
+--ernte:#3f8f3a;--anbau:#d19a00;--duengung:#8a5a2b;--boden:#c4552d;--pflege:#12908a;--silieren:#e07b1a;--futter:#8d4fb0;--milch:#2f78c4;--sonst:#77848a;--unters:#b5487a;--urlaub:#e8618c;--fer:#4a9fe0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,Roboto,sans-serif;display:flex;flex-direction:column}
@@ -49,6 +49,9 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 .m{padding:0;overflow:hidden;background:var(--soft);display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left}.m>b{display:block;background:var(--bar);color:#fff;padding:4px 10px;font-size:16px}
 .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:6px}.g i{font-style:normal;font-size:12px;line-height:20px;height:20px;text-align:center;border-radius:4px;color:var(--dim)}.g i.v{color:#fff;font-weight:700}
 .gross{gap:4px;padding:0 0 8px}.gross>*{text-align:center}.gross button{min-height:46px;padding:0;border-color:transparent;background:var(--soft)}.gross button.v{color:#fff;font-weight:700}.gross button.heute{outline:2px solid var(--red)}
+.g i,.gross button{position:relative}.g i.ft:not(.v),.gross button.ft:not(.v){color:var(--red);font-weight:700}.g i.ft.v,.gross button.ft.v{text-decoration:underline;text-decoration-thickness:2px}
+.sf::after{content:'';position:absolute;left:1px;right:1px;bottom:0;height:3px;border-radius:2px;background:var(--fer)}.gross .sf::after{height:5px;left:3px;right:3px;bottom:2px}
+.fbar{display:inline-block;width:18px;height:5px;border-radius:2px;background:var(--fer);margin-right:6px;vertical-align:middle}.fz{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.fz b{flex:0 0 110px;font-weight:650}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0 0;font-size:15px}
 .liste button.n{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 0}
 #toast span{white-space:pre-line}#toast.gross span{text-align:left;font-size:20px;font-weight:700;line-height:1.35}#toast.gross{padding-block:12px}
@@ -68,8 +71,8 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 <script>
 "use strict";
 /* ---------- Grundlagen ---------- */
-const ARBEITEN=['Ernte','Anbau','Düngung','Bodenbearbeitung','Pflege','Silieren','Fütterung','Milch/Tank','Untersuchung','Sonstiges'];
-const FARBE={Ernte:'ernte',Anbau:'anbau','Düngung':'duengung',Bodenbearbeitung:'boden',Pflege:'pflege',Silieren:'silieren','Fütterung':'futter','Milch/Tank':'milch',Untersuchung:'unters',Sonstiges:'sonst'};
+const ARBEITEN=['Ernte','Anbau','Düngung','Bodenbearbeitung','Pflege','Silieren','Fütterung','Milch/Tank','Untersuchung','Urlaub','Sonstiges'];
+const FARBE={Ernte:'ernte',Anbau:'anbau','Düngung':'duengung',Bodenbearbeitung:'boden',Pflege:'pflege',Silieren:'silieren','Fütterung':'futter','Milch/Tank':'milch',Untersuchung:'unters',Urlaub:'urlaub',Sonstiges:'sonst'};
 const MON=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const KEY='betriebskalender.v1',DKEY='betriebskalender.entwurf';
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),vonIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},heute=()=>iso(new Date());
@@ -98,17 +101,17 @@ const MP='jänner|januar|jän|jan|februar|feber|feb|märz|april|apr|mai|juni|jul
 const mon=s=>({jä:1,ja:1,fe:2,'mä':3,ap:4,ma:5,au:8,se:9,ok:10,no:11,de:12})[s.slice(0,2)]||(s.startsWith('juni')?6:7);
 const L='(?<![\\p{L}\\d])',R='(?![\\p{L}\\d])',W=(s,f='u')=>new RegExp(L+'(?:'+s+')'+R,f);
 const KULT=[['silomais|mais','Silomais'],['grün\\s?schnitt[\\s-]?roggen|grün\\s?schnitt[\\s-]?trocken|grün\\s?schnitt[\\s-]?trockenen|grün\\s?roggen|roggen','Grünschnittroggen'],['grassamen','Grassamen'],['gras','Gras'],['heu','Heu'],['hafer','Hafer'],['klee\\s?gras','Kleegras'],['klee','Klee'],['gerste','Gerste'],['weizen','Weizen'],['triticale','Triticale'],['soja','Soja'],['luzerne','Luzerne'],['acker[-\\s]?div','Acker-Div'],['biodiversität(?:\\s+acker)?|biodiversitätsfläche','Biodiversität'],['grünbrache','Grünbrache'],['zwischenfrucht','Zwischenfrucht']];
-const ARB=[['Fütterung','anschnitt|futterwechsel'],['Untersuchung','futtermitteluntersuchung|futteruntersuchung|futtermittelanalyse|silageuntersuchung|untersuchung|analyse|probe\\s+gezogen'],['Anbau','anbau|angebaut|anbauen|gesät|säen|aussaat|ansaat|einsaat|nachsaat|maisanbau'],['Bodenbearbeitung','geackert|ackern|gepflügt|pflügen|gegrubbert|grubbern|geeggt|eggen|umbruch|gefräst|fräsen|gewalzt|bodenbearbeitung'],['Pflege','gemulcht|mulchen|gestriegelt|striegeln|gespritzt|spritzen|pflanzenschutz|pflege|abgeschleppt'],['Düngung','gülle|mist|jauche|\\p{L}*dünger|gedüngt|düngen|düngung|kalk|gekalkt|gülle\\s?fahren'],['Silieren','gekauft|zugekauft|zukauf'],['Ernte','ernte|geerntet|ernten|\\p{L}*ernte|gemäht|mähen|gehäckselt|häckseln|siliert|einsiliert|silieren'],['Fütterung','melasse\\p{L}*|\\p{L}*futter\\p{L}*|\\p{L}*fütter\\p{L}*|rezept|mineralstoff\\p{L}*'],['Milch/Tank','milch(?!säure)\\p{L}*|tank|tank(?:reinigung|stutzen|kontrolle)|melk\\p{L}*|vorkühler|probenahme']];
+const ARB=[['Urlaub','urlaub\\p{L}*'],['Fütterung','anschnitt|futterwechsel'],['Untersuchung','futtermitteluntersuchung|futteruntersuchung|futtermittelanalyse|silageuntersuchung|untersuchung|analyse|probe\\s+gezogen'],['Anbau','anbau|angebaut|anbauen|gesät|säen|aussaat|ansaat|einsaat|nachsaat|maisanbau'],['Bodenbearbeitung','geackert|ackern|gepflügt|pflügen|gegrubbert|grubbern|geeggt|eggen|umbruch|gefräst|fräsen|gewalzt|bodenbearbeitung'],['Pflege','gemulcht|mulchen|gestriegelt|striegeln|gespritzt|spritzen|pflanzenschutz|pflege|abgeschleppt'],['Düngung','gülle|mist|jauche|\\p{L}*dünger|gedüngt|düngen|düngung|kalk|gekalkt|gülle\\s?fahren'],['Silieren','gekauft|zugekauft|zukauf'],['Ernte','ernte|geerntet|ernten|\\p{L}*ernte|gemäht|mähen|gehäckselt|häckseln|siliert|einsiliert|silieren'],['Fütterung','melasse\\p{L}*|\\p{L}*futter\\p{L}*|\\p{L}*fütter\\p{L}*|rezept|mineralstoff\\p{L}*'],['Milch/Tank','milch(?!säure)\\p{L}*|tank|tank(?:reinigung|stutzen|kontrolle)|melk\\p{L}*|vorkühler|probenahme']];
 const WEGW='ernte|geerntet|ernten|anbau|angebaut|anbauen|gemäht|siliert|einsiliert|düngung|bodenbearbeitung|pflege';
 const RAND=new Set('und in im ins am an der die das den dem auf vom zum wir ich haben habe hab ist sind wurde wurden war waren kommt kam nach bei ca circa ungefähr etwa rund so ja dann auch zu eingelagert seit ab silo'.split(' '));
 const NEG=new Set(['ohne','außer','ausser']);
 
 function daten(a,H){ // a={s,r}: Datum suchen und ausblanken
- const jetzt=vonIso(H),J=jetzt.getFullYear(),ok=(t,m,j)=>{if(m<1||m>12||t<1||t>31)return null;let y=j?(j<100?2000+j:j):J;let d=new Date(y,m-1,t);if(d.getMonth()!==m-1)return null;if(!j&&(d-jetzt)/864e5>60)d=new Date(y-1,m-1,t);return iso(d)};
+ const jetzt=vonIso(H),J=jetzt.getFullYear(),ok=(t,m,j)=>{if(m<1||m>12||t<1||t>31)return null;let y=j?(j<100?2000+j:j):J;let d=new Date(y,m-1,t);if(d.getMonth()!==m-1)return null;if(!j&&!a.zukunft&&(d-jetzt)/864e5>60)d=new Date(y-1,m-1,t);if(!j&&a.zukunft&&(jetzt-d)/864e5>60)d=new Date(y+1,m-1,t);return iso(d)};
  const MT='(?:\\.\\s?(\\d{1,2})(?:\\.|(?!\\d))|\\.?\\s*('+MP+')\\.?'+'(?!\\p{L}))',YR='(?:(\\d{2})(?![\\d\\p{L}.])|\\s*(20\\d\\d)(?!\\d))?';
  let re=new RegExp('(?<![\\p{L}\\d,.])(?:(?:vom|von|am|seit|ab)\\s+)?(\\d{1,2})(?:'+MT+')?\\.?(?:\\s*(20\\d\\d))?\\s*(?:bis(?:\\s+zum)?|[-–+/]|und)\\s*(\\d{1,2})'+MT+YR,'u'),m=re.exec(a.s);
  if(m){const m2=m[6]?+m[6]:mon(m[7]),b=ok(+m[5],m2,+(m[8]||m[9]||0)),by=b&&+b.slice(0,4);let m1=m[2]?+m[2]:m[3]?mon(m[3]):m2,v=null;if(b){v=ok(+m[1],m1,by);if(v&&v>b)v=(m[2]||m[3])?ok(+m[1],m1,by-1):ok(+m[1],m1===1?12:m1-1,m1===1?by-1:by)}
-  if(v&&b&&(vonIso(b)-vonIso(v))/864e5<60){weg(a,m);return{von:v,bis:b===v?null:b}}}
+  if(v&&b&&(vonIso(b)-vonIso(v))/864e5<(a.zukunft?120:60)){weg(a,m);return{von:v,bis:b===v?null:b}}}
  re=new RegExp('(?<![\\p{L}\\d,.])(?:(?:vom|am|seit|ab)\\s+)?(?:(?:'+'montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag'+'),?\\s+(?:den\\s+)?)?(\\d{1,2})'+MT+YR,'gu');
  while(m=re.exec(a.s)){const v=ok(+m[1],m[2]?+m[2]:mon(m[3]),+(m[4]||m[5]||0));if(v){weg(a,m);return{von:v,bis:null}}}
  m=W('(vorgestern|gestern)\\s+(?:und|bis)\\s+(gestern|heute)').exec(a.s);if(m){weg(a,m);return{von:plus(H,m[1]==='gestern'?-1:-2),bis:plus(H,m[2]==='gestern'?-1:0)}}
@@ -161,7 +164,7 @@ function verstehen(text,H=heute()){
  const arb=ARB.find(([n,r])=>W(r).test(a.s)),sc=schnittAus(a),dueng=arb&&['Düngung','Fütterung','Bodenbearbeitung','Pflege'].includes(arb[0])&&!/silo|fallgrube/.test(a.s);
  let sperre=null;if(sc&&!dueng){o.schnitt=sc.n;weg(a,sc.m)}else if(sc)sperre=sc.m;
  if(sperre){const i=sperre.index,n=sperre[0].length;a.s=a.s.slice(0,i)+'x'.repeat(n)+a.s.slice(i+n)}
- const d=daten(a,H);if(d)Object.assign(o,d);
+ a.zukunft=/urlaub|geplant|vorgemerkt/i.test(text);const d=daten(a,H);if(d)Object.assign(o,d);
  siloListe(a,o.silos);
  const T=namenSuchen(a),offen=[];for(const t of T){if(t.wahl)offen.push(t);else o[t.art==='silo'?'silos':t.art==='ort'?'orte':'felder'].push(...t.ziele)}
  for(const t of offen){const L2=t.art==='silo'?o.silos:o.felder;if(!t.wahl.some(w=>L2.includes(w)))o.fragen.push({name:t.name,art:t.art,wahl:t.wahl})}
@@ -181,6 +184,7 @@ function verstehen(text,H=heute()){
  if(o.arbeit==='Ernte'&&!o.bewNur){for(const[b,re]of[['nass','nass(?:e[rnms]?)?|feucht(?:e[rnms]?)?|verregnet'],['trocken','(?:gut\\s+|schön\\s+)?angewelkt|trocken(?:e[rnms]?)?'],['normal','normal(?:e[rnms]?)?']]){const m=W(b==='nass'?re:re,'iu').exec(a.s);if(m){o.bed=b;weg(a,m);break}}}
  if(['Ernte','Silieren'].includes(o.arbeit)&&!o.bewNur){const SM='siliermittel\\p{L}*|silierhilfe\\p{L}*|milchsäurebakterien|impfmittel\\p{L}*|milchsäure|bakterien';let m=W('(?:ohne|kein(?:e[nmrs]?)?)\\s+(?:'+SM+')','iu').exec(a.s);if(m){o.sm='ohne';weg(a,m)}else if(m=W('(?:mit\\s+|\\+\\s*)?(?:'+SM+')','iu').exec(a.s)){o.sm='mit';if(/siliermittel|silierhilfe|impfmittel/i.test(m[0])||/^mit\s/i.test(m[0]))weg(a,m)}}
  delete o.bewNur;
+ if(o.arbeit==='Urlaub'){const re=W('urlaub\\p{L}*','giu');let x;while(x=re.exec(a.s))weg(a,x)}
  o.notiz=wechsel||[...tl,rest(a)].filter(Boolean).join('. ');if(o.notiz)o.notiz=o.notiz[0].toUpperCase()+o.notiz.slice(1);
  for(const k of['silos','orte','felder'])o[k]=eins(o[k]);return o}
 /* offene Frage ohne Antwort: nichts erfinden, Wort behalten */
@@ -213,7 +217,7 @@ let tT;function toast(t,knopf,fn,ms,gross){const b=$('toast');b.classList.toggle
 /* Kontrollmeldung für Silos: „Traunsteinsilo Moserseitig: jetzt leer“ */
 function meldung(n){if(n.schnitt||['Ernte','Silieren'].includes(n.arbeit))return null;const d=n.von===heute()?'':' (am '+dat(n.von).replace(/\d{4}$/,'')+')',l=n.silos.map(x=>{const z=siloEreignis(n,x);return z?x+': '+(z==='leer'?'jetzt leer':'jetzt geöffnet')+d+(z==='offen'&&n.mais!=null&&sandwich(x)?'\n'+vText(n.mais):''):n.mais!=null&&sandwich(x)?x+': '+vText(n.mais):null}).filter(Boolean);return l.length?l.join('\n'):null}
 const farbe=a=>'var(--'+(FARBE[a]||'sonst')+')';
-function titel(e){if(e.arbeit==='Untersuchung')return'Futtermitteluntersuchung';if(e.bew&&!e.schnitt&&e.arbeit==='Fütterung'&&(!e.silos.length||e.silos.every(n=>!siloEreignis(e,n))))return'Bewertung: '+e.bew+(e.ref?' ('+e.ref+'. Schnitt)':'');if(!e.schnitt&&e.silos.length&&e.arbeit==='Fütterung'){const x=new Set(e.silos.map(n=>siloEreignis(e,n)));if(x.size>1)return'Silowechsel';if(x.has('leer'))return'Silo fertig verfüttert';if(x.has('offen'))return'Silo geöffnet';if(e.mais!=null)return'Verhältnis Gras/Mais'}if(e.schnitt)return e.schnitt+'. Schnitt'+(e.kultur&&e.kultur!=='Gras'?' '+e.kultur:'');if(e.kultur)return e.kultur+' – '+e.arbeit;return e.arbeit}
+function titel(e){if(e.arbeit==='Urlaub')return'Urlaub';if(e.arbeit==='Untersuchung')return'Futtermitteluntersuchung';if(e.bew&&!e.schnitt&&e.arbeit==='Fütterung'&&(!e.silos.length||e.silos.every(n=>!siloEreignis(e,n))))return'Bewertung: '+e.bew+(e.ref?' ('+e.ref+'. Schnitt)':'');if(!e.schnitt&&e.silos.length&&e.arbeit==='Fütterung'){const x=new Set(e.silos.map(n=>siloEreignis(e,n)));if(x.size>1)return'Silowechsel';if(x.has('leer'))return'Silo fertig verfüttert';if(x.has('offen'))return'Silo geöffnet';if(e.mais!=null)return'Verhältnis Gras/Mais'}if(e.schnitt)return e.schnitt+'. Schnitt'+(e.kultur&&e.kultur!=='Gras'?' '+e.kultur:'');if(e.kultur)return e.kultur+' – '+e.arbeit;return e.arbeit}
 function karte(e,klick,jahr){const v=vonIso(e.von),b=e.bis&&vonIso(e.bis),gl=b&&b.getMonth()===v.getMonth();
  const z=[];const nur=!e.schnitt&&!e.kultur&&e.notiz;
  if(e.silos.length)z.push(e.silos.join(', '));const f=[...e.orte,...e.felder];if(f.length)z.push(f.join(', '));
@@ -267,7 +271,7 @@ function eintragen(){
   EIN?h('p',{class:'dim',style:'margin:0 0 10px'},'Testversion zum Ausprobieren. Echte Einträge bitte erst in die fertige App.'):'',
   mahn?h('div',{class:'hin'},(o===1?'1 Änderung ist':o+' Änderungen sind')+' noch nicht gesichert.',h('div',null,kannTeilen()?h('button',{id:'mahnsenden',class:'an',onclick:senden},'Sicherung per E-Mail senden'):h('button',{onclick:()=>geh('mehr')},'Zur Sicherung'))):'',
   seit,offenB,h('div',null,ta,kann?mik:h('p',{class:'dim',style:'margin:8px 0'},'Zum Sprechen: ins Feld tippen und das Mikrofon auf der Tastatur nehmen.'),vor),
-  h('div',null,S.eintraege.length?h('h2',null,'Letzte Einträge'):'',sortiert().slice(-6).reverse().map(e=>karte(e,bearb(e),true))));male()}
+  h('div',null,(()=>{const H=heute(),z=sortiert().filter(e=>e.von>H).slice(0,6);return z.length?h('div',{id:'demnaechst'},h('h2',null,'Demnächst'),z.map(e=>karte(e,bearb(e),true))):''})(),S.eintraege.length?h('h2',null,'Letzte Einträge'):'',sortiert().filter(e=>e.von<=heute()).slice(-6).reverse().map(e=>karte(e,bearb(e),true))));male()}
 function svgMik(){const n='http://www.w3.org/2000/svg',s=document.createElementNS(n,'svg');for(const[k,v]of Object.entries({width:26,height:26,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':2}))s.setAttribute(k,v);const p=document.createElementNS(n,'path');p.setAttribute('d','M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4');s.append(p);return s}
 
 /* Bearbeiten */
@@ -295,19 +299,36 @@ function bearbeiten(){if(!E){geh('eintragen');return}const o=E.o,N=S.namen;let o
   h('button',{id:'sichern',class:'haupt',onclick:()=>{{const v=$('von')?.value,b=$('bis')?.value;if(/^\d{4}-\d\d-\d\d$/.test(v||''))o.von=v;o.bis=/^\d{4}-\d\d-\d\d$/.test(b||'')&&b>o.von?b:null}if(!o.silos.some(sandwich))o.mais=null;if(o.arbeit!=='Untersuchung')o.analyse=null;const n=speichern(E.neu?{...o,text:T.trim()}:o);if(!n)return;if(E.neu)leeren();E=null;history.length>1&&!direkt?history.back():geh('eintragen');{const mg=meldung(n);toast(mg||'Gespeichert: '+titel(n)+', '+dat(n.von),null,null,mg?3500:0,!!mg)}}},'Speichern'),
   E.neu?'':h('button',{id:'loeschen',class:'weg',onclick:()=>{loeschen(o.id);E=null;history.back()}},'Eintrag löschen')))}
 
+/* Feiertage Österreich und Schulferien Oberösterreich, selbst gerechnet (Oö. Schulzeitgesetz) */
+const ostern=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h2=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h2-k)%7,m=Math.floor((a+11*h2+22*l)/451),mo=Math.floor((h2+l-7*m+114)/31),t=(h2+l-7*m+114)%31+1;return y+'-'+p2(mo)+'-'+p2(t)};
+const FTC={};function feiertage(y){if(FTC[y])return FTC[y];const o=ostern(y),f={},fix=[['01-01','Neujahr'],['01-06','Heilige Drei Könige'],['05-01','Staatsfeiertag'],['08-15','Mariä Himmelfahrt'],['10-26','Nationalfeiertag'],['11-01','Allerheiligen'],['12-08','Mariä Empfängnis'],['12-25','Christtag'],['12-26','Stefanitag']];
+ for(const[d,n]of fix)f[y+'-'+d]=n;for(const[t,n]of[[0,'Ostersonntag'],[1,'Ostermontag'],[39,'Christi Himmelfahrt'],[49,'Pfingstsonntag'],[50,'Pfingstmontag'],[60,'Fronleichnam']])f[plus(o,t)]=n;return FTC[y]=f}
+const FEC={};function ferien(y){if(FEC[y])return FEC[y];const l=[],o=ostern(y),wd=s=>vonIso(s).getDay(),alt=y<=2019;
+ const w0=y-1+'-12-23';l.push({n:'Weihnachtsferien',v:[1,6].includes(wd(w0))?w0:y-1+'-12-24',b:y+'-01-06'});
+ let f=y+'-02-01';while(wd(f)!==1)f=plus(f,1);f=plus(f,14);l.push({n:'Semesterferien',v:f,b:plus(f,5)});
+ l.push({n:'Osterferien',v:plus(o,-8),b:plus(o,alt?2:1)});l.push({n:'Pfingstferien',v:plus(o,48),b:plus(o,alt?51:50)});
+ let so=y+'-07-05';while(wd(so)!==6)so=plus(so,1);l.push({n:'Sommerferien',v:so,b:plus(so,64)});
+ if(y>=2020)l.push({n:'Herbstferien',v:y+'-10-27',b:y+'-10-31'});l.push({n:'Allerseelen (schulfrei)',v:y+'-11-02',b:y+'-11-02'});l.push({n:'Hl. Florian (schulfrei)',v:y+'-05-04',b:y+'-05-04'});
+ const w1=y+'-12-23';l.push({n:'Weihnachtsferien',v:[1,6].includes(wd(w1))?w1:y+'-12-24',b:y+1+'-01-06'});return FEC[y]=l}
+const ferienAm=d=>ferien(+d.slice(0,4)).filter(x=>x.v<=d&&x.b>=d).map(x=>x.n);
+const feiertagAm=d=>feiertage(+d.slice(0,4))[d]||null;
+const tagKl=d=>(feiertagAm(d)||vonIso(d).getDay()===0?' ft':'')+(ferienAm(d).some(n=>!/schulfrei/.test(n))?' sf':'');
+function frei(y,mo){const pr=y+'-'+p2(mo+1),o=[];for(const[d,n]of Object.entries(feiertage(y)))if(d.startsWith(pr))o.push({d,t:dat(d).replace(/\d{4}$/,''),n,ft:1});
+ for(const x of[...ferien(y),...ferien(y+1)])if(x.v.slice(0,7)<=pr&&x.b.slice(0,7)>=pr&&!o.some(z=>z.n===x.n&&z.d===x.v))o.push({d:x.v,t:x.v===x.b?dat(x.v).replace(/\d{4}$/,''):dat(x.v).replace(/\d{4}$/,'')+'–'+dat(x.b).replace(/\d{4}$/,''),n:x.n});return o.sort((a,b)=>a.d<b.d?-1:1)}
 /* Kalender */
 let J=new Date().getFullYear(),M=new Date().getMonth(),tag=null;
 const proTag=(y)=>{const m={};for(const e of sortiert()){let d=e.von;const b=e.bis||e.von;for(let i=0;d<=b&&i<60;i++){if(d.startsWith(y))(m[d]??=[]).push(e);d=plus(d,1)}}return m};
 const bg=l=>{const f=eins(l.map(e=>farbe(e.arbeit)));return f.length>1?`background:linear-gradient(135deg,${f[0]} 50%,${f[1]} 50%)`:'background:'+f[0]};
 const jahrLeiste=(t,a,b)=>h('div',{class:'jahr'},h('button',{'aria-label':'Zurück',onclick:a},'‹'),h('b',null,t),h('button',{'aria-label':'Weiter',onclick:b},'›'));
 function kalender(){const pt=proTag(String(J)),n=S.eintraege.filter(e=>e.von.startsWith(J)).length;
- V.replaceChildren(jahrLeiste(J,()=>{J--;zeig()},()=>{J++;zeig()}),h('div',{class:'monate'},MON.map((mn,i)=>{const e=(new Date(J,i,1).getDay()+6)%7,t=new Date(J,i+1,0).getDate();return h('button',{class:'m','aria-label':mn+' '+J,onclick:()=>{M=i;tag=null;geh('monat')}},h('b',null,mn),h('div',{class:'g'},Array(e).fill(0).map(()=>h('i')),Array.from({length:t},(_,k)=>{const l=pt[J+'-'+p2(i+1)+'-'+p2(k+1)];return h('i',l?{class:'v',style:bg(l)}:null,k+1)})))})),
- h('div',{class:'leg'},ARBEITEN.map(a=>h('span',null,h('span',{class:'pkt',style:'background:'+farbe(a)}),a))),h('p',{class:'dim'},n===1?'1 Eintrag':n+' Einträge'))}
+ V.replaceChildren(jahrLeiste(J,()=>{J--;zeig()},()=>{J++;zeig()}),h('div',{class:'monate'},MON.map((mn,i)=>{const e=(new Date(J,i,1).getDay()+6)%7,t=new Date(J,i+1,0).getDate();return h('button',{class:'m','aria-label':mn+' '+J,onclick:()=>{M=i;tag=null;geh('monat')}},h('b',null,mn),h('div',{class:'g'},Array(e).fill(0).map(()=>h('i')),Array.from({length:t},(_,k)=>{const l=pt[J+'-'+p2(i+1)+'-'+p2(k+1)];const d=J+'-'+p2(i+1)+'-'+p2(k+1);return h('i',{class:(l?'v':'')+tagKl(d),style:l?bg(l):null},k+1)})))})),
+ h('div',{class:'leg'},ARBEITEN.map(a=>h('span',null,h('span',{class:'pkt',style:'background:'+farbe(a)}),a)),h('span',null,h('b',{style:'color:var(--red)'},'12'),' Feiertag, Sonntag'),h('span',null,h('span',{class:'fbar'}),'Schulferien Oö.')),h('p',{class:'dim'},n===1?'1 Eintrag':n+' Einträge'))}
 function monat(){const pt=proTag(String(J)),e=(new Date(J,M,1).getDay()+6)%7,t=new Date(J,M+1,0).getDate(),pr=J+'-'+p2(M+1),H=heute();
  const l=sortiert().filter(x=>tag?(x.von<=tag&&(x.bis||x.von)>=tag):(x.von.startsWith(pr)||(x.bis||'').startsWith(pr)));const schritt=n=>()=>{const d=new Date(J,M+n,1);J=d.getFullYear();M=d.getMonth();tag=null;zeig()};
  const lst=jahrLeiste(MON[M]+' '+J,schritt(-1),schritt(1));lst.querySelector('b').style.fontSize='23px';
- V.replaceChildren(lst,h('div',{class:'g gross'},['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>h('span',{class:'dim'},x)),Array(e).fill(0).map(()=>h('span')),Array.from({length:t},(_,k)=>{const d=pr+'-'+p2(k+1),x=pt[d];return h('button',{class:(x?'v ':'')+(d===H?'heute':''),style:(x?bg(x):'')+(tag===d?';box-shadow:0 0 0 3px var(--ink)':''),'aria-label':dat(d),onclick:()=>{tag=tag===d?null:d;zeig()}},k+1)})),
- h('div',null,tag?h('button',{id:'neutag',style:'width:100%;margin:6px 0',onclick:()=>{E={neu:true,o:{...abschluss(verstehen('')),von:tag}};geh('bearbeiten')}},'Neuer Eintrag am '+dat(tag)):'',l.map(x=>karte(x,bearb(x))),l.length?'':h('p',{class:'dim'},tag?'An diesem Tag ist nichts eingetragen.':'In diesem Monat ist nichts eingetragen.')))}
+ V.replaceChildren(lst,h('div',{class:'g gross'},['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>h('span',{class:'dim'},x)),Array(e).fill(0).map(()=>h('span')),Array.from({length:t},(_,k)=>{const d=pr+'-'+p2(k+1),x=pt[d];return h('button',{class:(x?'v ':'')+(d===H?'heute':'')+tagKl(d),style:(x?bg(x):'')+(tag===d?';box-shadow:0 0 0 3px var(--ink)':''),'aria-label':dat(d),onclick:()=>{tag=tag===d?null:d;zeig()}},k+1)})),
+ h('div',null,tag&&(feiertagAm(tag)||ferienAm(tag).length)?h('div',{class:'hin',id:'taginfo'},h('b',null,dat(tag)),[feiertagAm(tag),...ferienAm(tag)].filter(Boolean).map(n=>h('div',null,n))):'',tag?h('button',{id:'neutag',style:'width:100%;margin:6px 0',onclick:()=>{E={neu:true,o:{...abschluss(verstehen('')),von:tag}};geh('bearbeiten')}},'Neuer Eintrag am '+dat(tag)):'',l.map(x=>karte(x,bearb(x))),l.length?'':h('p',{class:'dim'},tag?'An diesem Tag ist nichts eingetragen.':'In diesem Monat ist nichts eingetragen.')),
+ (()=>{const f=frei(J,M);return f.length?h('div',{id:'frei'},h('h2',null,'Feiertage und Ferien'),f.map(x=>h('div',{class:'fz'},h('b',{style:x.ft?'color:var(--red)':''},x.t),h('span',null,x.n)))):''})())}
 
 /* Übersicht: Silos und Jahre */
 const fuellung=e=>(e.schnitt||['Ernte','Silieren'].includes(e.arbeit)),ende=e=>e.bis||e.von,tageZw=(a,b)=>Math.round((vonIso(b)-vonIso(a))/864e5);
@@ -390,7 +411,7 @@ function mehr(){const n='betriebskalender-sicherung-'+heute(),teil=kannTeilen(),
   h('button',{id:'sdatei',class:teil?'':'haupt',onclick:async()=>{if(await datei(n+'.json',sText(),'application/json')){gesichert();toast('Sicherung gespeichert.')}}},'Sicherung als Datei speichern'),leseKnopfBreit('Sicherung oder Daten einlesen'),
   h('button',{id:'csv',onclick:()=>datei('betriebskalender-'+heute()+'.csv',csv(),'text/csv')},'Tabelle für Excel speichern')),
  h('h2',null,'Namen'),h('p',{class:'dim'},'Hier legst du Felder und Silos an und gibst an, wie sie beim Sprechen noch heißen.'),h('div',{class:'knoepfe'},[['felder','Feldstücke'],['silos','Silos'],['orte','Orte']].map(([k,t])=>h('button',{id:'n-'+k,onclick:()=>{nk=k;nn=null;geh('namen')}},t+' ('+S.namen[k].length+')'))),
- h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.22'))}
+ h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.23'))}
 const leseKnopfBreit=leseKnopf;
 let nk='felder',nn=null;const NT={felder:'Feldstücke',silos:'Silos',orte:'Orte'},AF={felder:'felder',silos:'silos',orte:'orte'};
 function namen(){const l=S.namen[nk];if(!nn){V.replaceChildren(h('button',{id:'neuname',class:'haupt',onclick:()=>{nn={neu:true,o:{name:'',auch:[],ort:S.namen.orte[0]?.name||''}};zeig()}},'Neu anlegen'),h('div',{class:'liste',style:'margin-top:10px'},[...l].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>h('button',{class:'n',onclick:()=>{nn={x,o:JSON.parse(JSON.stringify(x))};zeig()}},h('b',null,x.name),x.auch?.length?h('div',{class:'dim'},'auch: '+x.auch.join(', ')):'',x.teile?.length?h('div',{class:'dim'},'Teile: '+x.teile.join(', ')):''))));return}
