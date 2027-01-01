@@ -411,7 +411,7 @@ function mehr(){const n='betriebskalender-sicherung-'+heute(),teil=kannTeilen(),
   h('button',{id:'sdatei',class:teil?'':'haupt',onclick:async()=>{if(await datei(n+'.json',sText(),'application/json')){gesichert();toast('Sicherung gespeichert.')}}},'Sicherung als Datei speichern'),leseKnopfBreit('Sicherung oder Daten einlesen'),
   h('button',{id:'csv',onclick:()=>datei('betriebskalender-'+heute()+'.csv',csv(),'text/csv')},'Tabelle für Excel speichern')),
  h('h2',null,'Namen'),h('p',{class:'dim'},'Hier legst du Felder und Silos an und gibst an, wie sie beim Sprechen noch heißen.'),h('div',{class:'knoepfe'},[['felder','Feldstücke'],['silos','Silos'],['orte','Orte']].map(([k,t])=>h('button',{id:'n-'+k,onclick:()=>{nk=k;nn=null;geh('namen')}},t+' ('+S.namen[k].length+')'))),
- h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.23'))}
+ h('p',{class:'dim',style:'margin-top:26px'},S.eintraege.length+' Einträge · Version 1.24'))}
 const leseKnopfBreit=leseKnopf;
 let nk='felder',nn=null;const NT={felder:'Feldstücke',silos:'Silos',orte:'Orte'},AF={felder:'felder',silos:'silos',orte:'orte'};
 function namen(){const l=S.namen[nk];if(!nn){V.replaceChildren(h('button',{id:'neuname',class:'haupt',onclick:()=>{nn={neu:true,o:{name:'',auch:[],ort:S.namen.orte[0]?.name||''}};zeig()}},'Neu anlegen'),h('div',{class:'liste',style:'margin-top:10px'},[...l].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>h('button',{class:'n',onclick:()=>{nn={x,o:JSON.parse(JSON.stringify(x))};zeig()}},h('b',null,x.name),x.auch?.length?h('div',{class:'dim'},'auch: '+x.auch.join(', ')):'',x.teile?.length?h('div',{class:'dim'},'Teile: '+x.teile.join(', ')):''))));return}
@@ -428,6 +428,10 @@ let EIN=!!window.claude||self!==top,direkt=true,rollen={},letzte=null;
 const ort=()=>SEITEN[location.hash.slice(1)]?location.hash.slice(1):'eintragen',geh=x=>{direkt=false;location.hash=x};
 function zeig(){const o=ort(),s=SEITEN[o];if(o!=='eintragen'&&hoert){hoert.abort()}if(letzte)rollen[letzte]=V.scrollTop;s[1]();$('titel').textContent=o==='bearbeiten'?(E?.neu?'Neuer Eintrag':'Eintrag ändern'):o==='namen'?NT[nk]:o==='silo'?siloN||'Silo':o==='eintragen'?'Betriebskalender':s[0];$('zurueck').hidden=!s[2];
  for(const a of $('nav').children)a.hash.slice(1)===(s[2]||o)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');V.scrollTop=letzte===o||s[2]!=='x'&&letzte==='bearbeiten'?rollen[o]||0:0;letzte=o}
+/* Wischen im Kalender: nach links = weiter, nach rechts = zurück */
+{let x0=null,y0=0,t0=0;V.addEventListener('touchstart',e=>{const o=ort();x0=(o==='kalender'||o==='monat')&&e.touches.length===1?e.touches[0].clientX:null;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+ V.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-t0>800)return;const n=dx<0?1:-1;
+  if(ort()==='kalender'){J+=n;zeig()}else{const d=new Date(J,M+n,1);J=d.getFullYear();M=d.getMonth();tag=null;zeig()}},{passive:true})}
 $('zurueck').onclick=()=>{if(ort()==='namen'&&nn){nn=null;zeig();return}if(ort()==='bearbeiten')E=null;direkt?geh(SEITEN[ort()][2]==='x'?'eintragen':SEITEN[ort()][2]):history.back()};
 addEventListener('hashchange',zeig);addEventListener('storage',e=>{if(e.key===KEY&&ort()!=='bearbeiten'){laden();zeig()}});
 let tagS=heute();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&heute()!==tagS){tagS=heute();if(ort()==='eintragen')zeig()}});
